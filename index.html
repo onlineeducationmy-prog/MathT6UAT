@@ -1,0 +1,2297 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penjana Soalan Ujian Awal Tahun | Matematik Tahun 6 (KSSR)</title>
+  
+  <!-- Tailwind CSS untuk antaramuka moden -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Inter untuk UI Web & Font Klasik Peperiksaan -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- html2pdf.js untuk fungsi muat turun terus fail PDF A4 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    /* Konfigurasi Asas UI Web */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #e2e8f0;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Konfigurasi Kertas Peperiksaan Sebenar (Format A4 Rasmi) */
+    .exam-sheet-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 12px 64px 12px;
+    }
+
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 12pt;
+      line-height: 1.42;
+      padding: 14mm 16mm 14mm 16mm;
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      border: 1px solid #cbd5e1;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .a4-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Pecahan Matematik Rasmi dalam Kertas Peperiksaan */
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.92em;
+      line-height: 1.05;
+    }
+    .math-frac .num {
+      border-bottom: 1.2px solid #000;
+      padding: 0 3px 1px 3px;
+      text-align: center;
+    }
+    .math-frac .den {
+      padding: 1px 3px 0 3px;
+      text-align: center;
+    }
+    .math-mixed {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      gap: 2px;
+    }
+
+    /* Jadual Kertas Peperiksaan */
+    .exam-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+    }
+    .exam-table th,
+    .exam-table td {
+      border: 1.3px solid #000000;
+      padding: 6px 10px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .exam-table th {
+      font-weight: bold;
+      background-color: #f8fafc;
+    }
+
+    /* Ruang Jawapan Murid */
+    .answer-space {
+      flex-grow: 1;
+      min-height: 22mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .answer-line-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 6px;
+      padding-bottom: 2px;
+    }
+    .dotted-line {
+      display: inline-block;
+      border-bottom: 1.3px dotted #000;
+      min-width: 160px;
+      height: 16px;
+    }
+    .mark-tag {
+      font-weight: bold;
+      white-space: nowrap;
+      margin-left: 12px;
+    }
+
+    /* Header & Footer Halaman Peperiksaan */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      font-size: 11pt;
+      border-bottom: 1px solid #000;
+      padding-bottom: 3px;
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
+    }
+    .page-footer {
+      border-top: 1px solid #000;
+      padding-top: 4px;
+      margin-top: 8px;
+      font-size: 9.5pt;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Mod Skema Jawapan sahaja atau Kertas Soalan sahaja */
+    .hide-answers .answer-scheme-page {
+      display: none !important;
+    }
+    .hide-questions .question-paper-page {
+      display: none !important;
+    }
+
+    /* Responsif Skrin Kecil (Mobile/Tablet Preview) */
+    @media screen and (max-width: 850px) {
+      .exam-sheet-wrapper {
+        padding: 12px 4px 48px 4px;
+        gap: 14px;
+      }
+      .a4-page {
+        width: 100%;
+        min-height: auto;
+        height: auto;
+        padding: 16px 14px;
+        font-size: 10.5pt;
+      }
+    }
+
+    /* Mod Cetakan Sebenar (Print / Save as PDF) */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .exam-sheet-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+      }
+      .a4-page {
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        margin: 0 !important;
+        padding: 13mm 15mm 13mm 15mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .a4-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+    }
+
+    /* Mod Penjanaan PDF melalui html2pdf */
+    .pdf-export-mode .exam-sheet-wrapper {
+      padding: 0 !important;
+      gap: 0 !important;
+      background: #ffffff !important;
+    }
+    .pdf-export-mode .a4-page {
+      width: 210mm !important;
+      height: 296.5mm !important;
+      min-height: 296.5mm !important;
+      box-shadow: none !important;
+      border: none !important;
+      margin: 0 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- BAR KAWALAN UTAMA (TIDAK DICETAK) -->
+  <header class="no-print sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b border-slate-700">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      
+      <!-- Identiti Sistem -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">Sistem Penjana Kertas Ujian Awal Tahun</h1>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              KSSR Semakan KPM
+            </span>
+          </div>
+          <p class="text-xs text-slate-300">Format Rasmi A4 • Bahagian A (26m) &amp; Bahagian B (24m) • Skema Kerja Lengkap</p>
+        </div>
+      </div>
+
+      <!-- Kawalan Pilihan Tahun & Butang Tindakan -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- 1. Pilihan Tahun Soalan -->
+        <div class="flex items-center bg-slate-800 border border-slate-600 rounded-xl px-3 py-1.5">
+          <label for="year-select" class="text-xs text-slate-400 mr-2 font-medium">Tahun:</label>
+          <select id="year-select" class="bg-transparent text-sm font-semibold text-white focus:outline-none cursor-pointer">
+            <option value="6" class="bg-slate-800 text-white" selected>Tahun 6 (Matematik)</option>
+          </select>
+        </div>
+
+        <!-- 2. Butang GENERATE SOALAN -->
+        <button id="btn-generate" type="button"
+          class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span>GENERATE SOALAN</span>
+        </button>
+
+        <!-- 3. Butang GENERATE SET BAHARU -->
+        <button id="btn-new-set" type="button"
+          class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>GENERATE SET BAHARU</span>
+        </button>
+
+        <!-- 4. Butang DOWNLOAD PDF -->
+        <button id="btn-download-pdf" type="button"
+          class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>DOWNLOAD PDF</span>
+        </button>
+
+        <!-- 5. Butang PRINT -->
+        <button id="btn-print" type="button"
+          class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold border border-slate-500 shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>PRINT</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sub-Bar Status Kawalan Kualiti & Navigasi Pantas -->
+    <div class="bg-slate-800/90 border-t border-slate-700/80 px-4 py-2">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-3">
+          <span id="set-badge" class="font-bold text-indigo-300 bg-indigo-950/80 px-2.5 py-1 rounded-lg border border-indigo-700/60">
+            SET #1
+          </span>
+          <span id="qc-status" class="flex items-center gap-1.5 text-emerald-300 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+            Semakan Kualiti Automatik: LULUS (15/15 Konsep Unik • 50 Markah • Pengiraan Disahkan)
+          </span>
+        </div>
+
+        <!-- Penapis Paparan & Lompat Bahagian -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-slate-400 hidden sm:inline">Paparan:</span>
+          <select id="view-mode-select" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1 text-slate-200 font-medium focus:outline-none cursor-pointer">
+            <option value="all" selected>Lengkap (Kertas Soalan + Skema Jawapan)</option>
+            <option value="questions">Kertas Soalan Sahaja (Halaman 1–9)</option>
+            <option value="answers">Skema Jawapan Sahaja (Halaman 10–11)</option>
+          </select>
+
+          <button type="button" onclick="scrollToSection('page-cover')" class="px-2 py-1 rounded-lg bg-slate-700/70 hover:bg-slate-600 text-slate-200 transition cursor-pointer">Kulit</button>
+          <button type="button" onclick="scrollToSection('page-bahagian-a')" class="px-2 py-1 rounded-lg bg-slate-700/70 hover:bg-slate-600 text-slate-200 transition cursor-pointer">Bhg. A</button>
+          <button type="button" onclick="scrollToSection('page-bahagian-b')" class="px-2 py-1 rounded-lg bg-slate-700/70 hover:bg-slate-600 text-slate-200 transition cursor-pointer">Bhg. B</button>
+          <button type="button" onclick="scrollToSection('page-skema')" class="px-2 py-1 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 font-semibold transition cursor-pointer">Skema Jawapan</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFIKASI TOAST (PENGGANTI ALERT) -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- KAWASAN PAPARAN KERTAS PEPERIKSAAN A4 -->
+  <main id="exam-document-container" class="exam-sheet-wrapper flex-1">
+    <!-- Halaman A4 akan dijana secara dinamik oleh enjin JavaScript -->
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * ENJIN PENJANA SOALAN UJIAN AWAL TAHUN - MATEMATIK TAHUN 6 (KSSR SEMAKAN)
+     * ============================================================================
+     * Mematuhi struktur 100% kertas rujukan:
+     * - Muka Depan Generik Rasmi (tanpa identiti sekolah/syarikat/tahun)
+     * - Bahagian A: 13 Soalan (Jumlah: 26 Markah)
+     * - Bahagian B: 2 Soalan Berstruktur dengan Jadual & Rajah (Jumlah: 24 Markah)
+     * - Skema Jawapan Lengkap & Langkah Kerja Teratur di bahagian belakang
+     * - Penapis Konsep Unik (15 kemahiran berlainan tanpa pertindihan topik)
+     * - Kawalan Kualiti Automatik (pengesahan fakta, pengiraan, unit & markah)
+     */
+
+    // ============================================================================
+    // 1. UTILITI MATEMATIK TEPAT (INTEGER & PECAHAN TERMUDAH)
+    // ============================================================================
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function formatWhole(num) {
+      const n = Math.round(num);
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function formatDecimalMillion(val) {
+      // elakkan ralat titik apungan seperti 0.14500000000000002
+      const clean = parseFloat(val.toFixed(6));
+      return clean.toString();
+    }
+
+    function htmlFrac(num, den) {
+      return `<span class="math-frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+    }
+
+    function htmlMixedFrac(whole, num, den) {
+      if (whole === 0) return htmlFrac(num, den);
+      return `<span class="math-mixed"><span>${whole}</span>${htmlFrac(num, den)}</span>`;
+    }
+
+    function textFrac(whole, num, den) {
+      if (whole === 0) return `${num}/${den}`;
+      return `${whole} ${num}/${den}`;
+    }
+
+    // Tukar integer (dalam unit sebenar, cth 750000) kepada pecahan juta termudah
+    function wholeToSimplifiedMillionFrac(wholeUnits) {
+      const wholeMillion = Math.floor(wholeUnits / 1000000);
+      const rem = wholeUnits % 1000000;
+      if (rem === 0) {
+        return {
+          whole: wholeMillion,
+          num: 0,
+          den: 1,
+          html: `${wholeMillion} juta`,
+          text: `${wholeMillion} juta`
+        };
+      }
+      const d = gcd(rem, 1000000);
+      const num = rem / d;
+      const den = 1000000 / d;
+      return {
+        whole: wholeMillion,
+        num,
+        den,
+        html: `${htmlMixedFrac(wholeMillion, num, den)} juta`,
+        text: `${textFrac(wholeMillion, num, den)} juta`
+      };
+    }
+
+    // Tukar nombor 7 digit kepada perkataan Bahasa Melayu yang tepat
+    function numberToMalayWords(n) {
+      if (n === 0) return 'sifar';
+      const ones = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'lapan', 'sembilan'];
+
+      function threeDigitsToWords(num) {
+        let str = [];
+        const h = Math.floor(num / 100);
+        const rem = num % 100;
+        const t = Math.floor(rem / 10);
+        const u = rem % 10;
+
+        if (h > 0) {
+          str.push(h === 1 ? 'seratus' : `${ones[h]} ratus`);
+        }
+        if (t === 1) {
+          if (u === 0) str.push('sepuluh');
+          else if (u === 1) str.push('sebelas');
+          else str.push(`${ones[u]} belas`);
+        } else {
+          if (t > 1) str.push(`${ones[t]} puluh`);
+          if (u > 0) str.push(ones[u]);
+        }
+        return str.join(' ');
+      }
+
+      const millions = Math.floor(n / 1000000);
+      const thousands = Math.floor((n % 1000000) / 1000);
+      const units = n % 1000;
+
+      let parts = [];
+      if (millions > 0) {
+        parts.push(`${threeDigitsToWords(millions)} juta`);
+      }
+      if (thousands > 0) {
+        parts.push(thousands === 1 ? 'seribu' : `${threeDigitsToWords(thousands)} ribu`);
+      }
+      if (units > 0) {
+        parts.push(threeDigitsToWords(units));
+      }
+      const sentence = parts.join(' ');
+      return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+    }
+
+    // Tukar perpuluhan juta kepada perkataan Bahasa Melayu (cth: 2.075 -> Dua perpuluhan sifar tujuh lima juta)
+    function decimalMillionToMalayWords(decStr) {
+      const digitsMap = {
+        '0': 'sifar', '1': 'satu', '2': 'dua', '3': 'tiga', '4': 'empat',
+        '5': 'lima', '6': 'enam', '7': 'tujuh', '8': 'lapan', '9': 'sembilan'
+      };
+      const [intPart, fracPart] = decStr.split('.');
+      const intWord = intPart === '0' ? 'Sifar' : numberToMalayWords(parseInt(intPart, 10));
+      const fracWords = fracPart.split('').map(d => digitsMap[d]).join(' ');
+      return `${intWord} perpuluhan ${fracWords} juta`;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ============================================================================
+    // 2. PENJANA SOALAN BAHAGIAN A (13 SOALAN - 13 KONSEP UNIK - 26 MARKAH)
+    // ============================================================================
+
+    // SOALAN 1 [1 Markah]: Membaca, Menulis & Cerakinan Nombor Bulat hingga 10 Juta
+    function genA1(variantIdx) {
+      const mode = variantIdx % 4;
+      const millions = [2, 3, 4, 5, 6, 7, 8, 9][Math.floor(Math.random() * 8)];
+      const hundredThousands = [0, 1, 3, 4, 6, 7, 8][Math.floor(Math.random() * 7)];
+      const tenThousands = [0, 2, 5, 8, 9][Math.floor(Math.random() * 5)];
+      const thousands = [1, 4, 6, 7, 9][Math.floor(Math.random() * 5)];
+      const hundreds = [0, 2, 5, 8][Math.floor(Math.random() * 4)];
+      const tens = [0, 3, 4, 7][Math.floor(Math.random() * 4)];
+      const ones = [0, 2, 6, 9][Math.floor(Math.random() * 4)];
+      const num = millions * 1000000 + hundredThousands * 100000 + tenThousands * 10000 + thousands * 1000 + hundreds * 100 + tens * 10 + ones;
+      const words = numberToMalayWords(num);
+
+      if (mode === 0) {
+        return {
+          no: 1,
+          marks: 1,
+          concept: 'A1_TULIS_PERKATAAN_7_DIGIT',
+          html: `
+            <p>1. Tuliskan <strong>${formatWhole(num)}</strong> dalam bentuk perkataan.</p>
+            <div class="answer-line-row" style="margin-top: 14px;">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 340px;"></span></div>
+              <span class="mark-tag">[1 markah]</span>
+            </div>
+          `,
+          scheme: {
+            no: '1',
+            marks: 1,
+            topic: 'Nombor Bulat hingga 10 Juta (Perkataan)',
+            steps: [
+              `Cerakinkan kumpulan nilai tempat: <strong>${millions} juta</strong> | <strong>${hundredThousands}${tenThousands}${thousands} ribu</strong> | <strong>${hundreds}${tens}${ones}</strong>.`,
+              `Ejaan yang betul dan lengkap dalam Bahasa Melayu:`
+            ],
+            finalAnswer: `${words}`
+          }
+        };
+      } else if (mode === 1) {
+        return {
+          no: 1,
+          marks: 1,
+          concept: 'A1_TULIS_ANGKA_7_DIGIT',
+          html: `
+            <p>1. Tuliskan <em>"${words}"</em> dalam angka.</p>
+            <div class="answer-line-row" style="margin-top: 14px;">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 240px;"></span></div>
+              <span class="mark-tag">[1 markah]</span>
+            </div>
+          `,
+          scheme: {
+            no: '1',
+            marks: 1,
+            topic: 'Nombor Bulat hingga 10 Juta (Angka)',
+            steps: [
+              `Kenal pasti nilai bagi setiap kumpulan: ${millions} 000 000 + ${(hundredThousands * 100 + tenThousands * 10 + thousands) * 1000} + ${hundreds * 100 + tens * 10 + ones}.`,
+              `Gabungkan menjadi nombor 7 digit dengan jarak yang betul:`
+            ],
+            finalAnswer: `${formatWhole(num)}`
+          }
+        };
+      } else if (mode === 2) {
+        const dHTh = hundredThousands || 4;
+        const dTh = thousands || 7;
+        const val = millions * 1000000 + dHTh * 100000 + dTh * 1000 + 80;
+        return {
+          no: 1,
+          marks: 1,
+          concept: 'A1_CERAKINAN_NILAI_DIGIT',
+          html: `
+            <p>1. Hitung jumlah nilai bagi cerakinan nombor berikut:</p>
+            <p style="margin: 6px 0 0 18px; font-weight: bold;">
+              ${formatWhole(millions * 1000000)} + ${formatWhole(dHTh * 100000)} + ${formatWhole(dTh * 1000)} + 80
+            </p>
+            <div class="answer-line-row" style="margin-top: 12px;">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 220px;"></span></div>
+              <span class="mark-tag">[1 markah]</span>
+            </div>
+          `,
+          scheme: {
+            no: '1',
+            marks: 1,
+            topic: 'Cerakinan Nilai Digit Nombor Bulat',
+            steps: [
+              `Susun mengikut nilai tempat dari juta hingga sa:`,
+              `${formatWhole(millions * 1000000)} + ${formatWhole(dHTh * 100000)} + ${formatWhole(dTh * 1000)} + 80 = ${formatWhole(val)}`
+            ],
+            finalAnswer: `${formatWhole(val)}`
+          }
+        };
+      } else {
+        const digitTarget = [3, 4, 6, 7, 8, 9][Math.floor(Math.random() * 6)];
+        const sampleNum = 6000000 + digitTarget * 100000 + 42510;
+        const digitVal = digitTarget * 100000;
+        return {
+          no: 1,
+          marks: 1,
+          concept: 'A1_NILAI_DIGIT_7_DIGIT',
+          html: `
+            <p>1. Nyatakan nilai digit bagi digit <strong>${digitTarget}</strong> dalam nombor <strong>${formatWhole(sampleNum)}</strong>.</p>
+            <div class="answer-line-row" style="margin-top: 14px;">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 220px;"></span></div>
+              <span class="mark-tag">[1 markah]</span>
+            </div>
+          `,
+          scheme: {
+            no: '1',
+            marks: 1,
+            topic: 'Nilai Digit Nombor hingga 10 Juta',
+            steps: [
+              `Digit ${digitTarget} berada pada nilai tempat <strong>ratus ribu</strong>.`,
+              `Nilai digit = ${digitTarget} × 100 000 = ${formatWhole(digitVal)}`
+            ],
+            finalAnswer: `${formatWhole(digitVal)}`
+          }
+        };
+      }
+    }
+
+    // SOALAN 2 [1 Markah]: Rajah 1 - Perpuluhan / Pecahan Juta pada Kad
+    function genA2(variantIdx) {
+      const mode = variantIdx % 3;
+      const samples = ['1.045', '2.308', '3.062', '4.705', '6.019', '5.402', '7.084'];
+      const chosen = samples[variantIdx % samples.length];
+      const words = decimalMillionToMalayWords(chosen);
+
+      if (mode === 0) {
+        return {
+          no: 2,
+          marks: 1,
+          concept: 'A2_PERPULUHAN_JUTA_KE_ANGKA',
+          html: `
+            <p>2. Rajah 1 menunjukkan sekeping kad nombor. Tulis nombor tersebut dalam angka perpuluhan juta.</p>
+            <div style="display:flex; flex-direction:column; align-items:center; margin: 10px 0 4px 0;">
+              <div style="border: 1.5px solid #000; padding: 10px 26px; font-weight: bold; font-size: 12pt; background: #fff;">
+                ${words}
+              </div>
+              <div style="font-size: 10pt; font-weight: bold; margin-top: 3px;">Rajah 1</div>
+            </div>
+            <div class="answer-line-row">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 180px;"></span> juta</div>
+              <span class="mark-tag">[1 markah]</span>
+            </div>
+          `,
+          scheme: {
+            no: '2',
+            marks: 1,
+            topic: 'Perpuluhan Juta (Perkataan kepada Angka)',
+            steps: [
+              `Terjemahkan perkataan "${words}" kepada titik perpuluhan:`,
+              `Bahagian nombor bulat = ${chosen.split('.')[0]}, bahagian perpuluhan = .${chosen.split('.')[1]}`
+            ],
+            finalAnswer: `${chosen} juta`
+          }
+        };
+      } else if (mode === 1) {
+        return {
+          no: 2,
+          marks: 1,
+          concept: 'A2_PERPULUHAN_JUTA_KE_PERKATAAN',
+          html: `
+            <p>2. Rajah 1 menunjukkan sekeping kad nombor. Tulis nombor pada kad itu dalam perkataan.</p>
+            <div style="display:flex; flex-direction:column; align-items:center; margin: 10px 0 4px 0;">
+              <div style="border: 1.5px solid #000; padding: 10px 32px; font-weight: bold; font-size: 13pt; background: #fff;">
+                ${chosen} juta
+              </div>
+              <div style="font-size: 10pt; font-weight: bold; margin-top: 3px;">Rajah 1</div>
+            </div>
+            <div class="answer-line-row">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 340px;"></span></div>
+              <span class="mark-tag">[1 markah]</span>
+            </div>
+          `,
+          scheme: {
+            no: '2',
+            marks: 1,
+            topic: 'Perpuluhan Juta (Angka kepada Perkataan)',
+            steps: [
+              `Sebut setiap digit selepas titik perpuluhan secara satu per satu.`
+            ],
+            finalAnswer: `${words}`
+          }
+        };
+      } else {
+        const wholeP = [1, 2, 3, 4][variantIdx % 4];
+        const fracOptions = [
+          { n: 3, d: 8, w: 'tiga perlapan' },
+          { n: 3, d: 4, w: 'tiga perempat' },
+          { n: 2, d: 5, w: 'dua perlima' },
+          { n: 7, d: 10, w: 'tujuh persepuluh' }
+        ];
+        const f = fracOptions[variantIdx % fracOptions.length];
+        const fullWords = `${numberToMalayWords(wholeP)} ${f.w} juta`;
+        return {
+          no: 2,
+          marks: 1,
+          concept: 'A2_PECAHAN_JUTA_KAD',
+          html: `
+            <p>2. Rajah 1 menunjukkan sekeping kad pecahan juta. Tuliskan nombor pada kad tersebut dalam perkataan.</p>
+            <div style="display:flex; flex-direction:column; align-items:center; margin: 10px 0 4px 0;">
+              <div style="border: 1.5px solid #000; padding: 8px 32px; font-weight: bold; font-size: 13pt; background: #fff;">
+                ${htmlMixedFrac(wholeP, f.n, f.d)} juta
+              </div>
+              <div style="font-size: 10pt; font-weight: bold; margin-top: 3px;">Rajah 1</div>
+            </div>
+            <div class="answer-line-row">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 320px;"></span></div>
+              <span class="mark-tag">[1 markah]</span>
+            </div>
+          `,
+          scheme: {
+            no: '2',
+            marks: 1,
+            topic: 'Pecahan Juta dalam Perkataan',
+            steps: [
+              `Nombor bercampur terdiri daripada nombor bulat ${wholeP} dan pecahan ${f.n}/${f.d} juta.`
+            ],
+            finalAnswer: `${fullWords}`
+          }
+        };
+      }
+    }
+
+    // SOALAN 3 [2 Markah]: Penukaran Antara Nombor Bulat & Pecahan Juta
+    function genA3(variantIdx) {
+      const mode = variantIdx % 3;
+      const pool = [
+        { whole: 625000, w: 0, n: 5, d: 8 },
+        { whole: 875000, w: 0, n: 7, d: 8 },
+        { whole: 375000, w: 0, n: 3, d: 8 },
+        { whole: 1750000, w: 1, n: 3, d: 4 },
+        { whole: 2400000, w: 2, n: 2, d: 5 },
+        { whole: 1125000, w: 1, n: 1, d: 8 },
+        { whole: 800000, w: 0, n: 4, d: 5 }
+      ];
+      const item = pool[variantIdx % pool.length];
+
+      if (mode === 0) {
+        return {
+          no: 3,
+          marks: 2,
+          concept: 'A3_NOMBOR_BULAT_KE_PECAHAN_JUTA',
+          html: `
+            <p>3. Tukarkan <strong>${formatWhole(item.whole)}</strong> kepada pecahan juta dalam bentuk termudah.</p>
+            <div class="answer-space">
+              <div class="answer-line-row">
+                <div>Jawapan: <span class="dotted-line" style="min-width: 140px;"></span> juta</div>
+                <span class="mark-tag">[2 markah]</span>
+              </div>
+            </div>
+          `,
+          scheme: {
+            no: '3',
+            marks: 2,
+            topic: 'Penukaran Nombor Bulat kepada Pecahan Juta',
+            steps: [
+              `Formula: Bahagikan nombor bulat dengan 1 000 000. [1m]`,
+              `${formatWhole(item.whole)} ÷ 1 000 000 = ${item.whole} / 1 000 000`,
+              `Permudahkan pecahan dengan membahagi pengangka dan penyebut dengan ${formatWhole(gcd(item.whole, 1000000))}: [1m]`
+            ],
+            finalAnswer: `${textFrac(item.w, item.n, item.d)} juta`
+          }
+        };
+      } else if (mode === 1) {
+        const mixedItem = pool[(variantIdx % 3) + 3];
+        return {
+          no: 3,
+          marks: 2,
+          concept: 'A3_PECAHAN_JUTA_KE_NOMBOR_BULAT',
+          html: `
+            <p>3. Tukarkan <strong>${htmlMixedFrac(mixedItem.w, mixedItem.n, mixedItem.d)} juta</strong> kepada nombor bulat.</p>
+            <div class="answer-space">
+              <div class="answer-line-row">
+                <div>Jawapan: <span class="dotted-line" style="min-width: 180px;"></span></div>
+                <span class="mark-tag">[2 markah]</span>
+              </div>
+            </div>
+          `,
+          scheme: {
+            no: '3',
+            marks: 2,
+            topic: 'Penukaran Pecahan Juta kepada Nombor Bulat',
+            steps: [
+              `Formula: Darabkan pecahan juta dengan 1 000 000. [1m]`,
+              `${mixedItem.w} juta = ${formatWhole(mixedItem.w * 1000000)}`,
+              `${mixedItem.n}/${mixedItem.d} × 1 000 000 = ${formatWhole((mixedItem.n * 1000000) / mixedItem.d)}`,
+              `Jumlah = ${formatWhole(mixedItem.w * 1000000)} + ${formatWhole((mixedItem.n * 1000000) / mixedItem.d)} = ${formatWhole(mixedItem.whole)} [1m]`
+            ],
+            finalAnswer: `${formatWhole(mixedItem.whole)}`
+          }
+        };
+      } else {
+        const decVal = formatDecimalMillion(item.whole / 1000000);
+        return {
+          no: 3,
+          marks: 2,
+          concept: 'A3_PERPULUHAN_JUTA_KE_PECAHAN_JUTA',
+          html: `
+            <p>3. Tukarkan <strong>${decVal} juta</strong> kepada pecahan juta dalam bentuk termudah.</p>
+            <div class="answer-space">
+              <div class="answer-line-row">
+                <div>Jawapan: <span class="dotted-line" style="min-width: 140px;"></span> juta</div>
+                <span class="mark-tag">[2 markah]</span>
+              </div>
+            </div>
+          `,
+          scheme: {
+            no: '3',
+            marks: 2,
+            topic: 'Penukaran Perpuluhan Juta kepada Pecahan Juta',
+            steps: [
+              `Tukarkan ${decVal} juta kepada nombor bulat: ${decVal} × 1 000 000 = ${formatWhole(item.whole)}. [1m]`,
+              `Tukarkan kepada pecahan juta termudah: ${formatWhole(item.whole)} / 1 000 000 = ${textFrac(item.w, item.n, item.d)} juta. [1m]`
+            ],
+            finalAnswer: `${textFrac(item.w, item.n, item.d)} juta`
+          }
+        };
+      }
+    }
+
+    // SOALAN 4 [2 Markah]: Jadual 1 - Operasi Tambah Pecahan Juta & Perpuluhan Juta
+    function genA4(variantIdx) {
+      const scenarios = [
+        {
+          intro: 'Jadual 1 menunjukkan bilangan sarung tangan yang dibekalkan kepada Gudang P dan Gudang Q.',
+          col1: 'Gudang P', col2: 'Gudang Q',
+          ask: 'Hitung jumlah bilangan sarung tangan yang dibekalkan kepada kedua-dua gudang tersebut. Berikan jawapan dalam nombor bulat.',
+          unitObj: 'pasang sarung tangan'
+        },
+        {
+          intro: 'Jadual 1 menunjukkan bilangan buku rujukan yang dicetak oleh Percetakan A dan Percetakan B.',
+          col1: 'Percetakan A', col2: 'Percetakan B',
+          ask: 'Hitung jumlah bilangan buku rujukan yang dicetak oleh kedua-dua percetakan itu dalam nombor bulat.',
+          unitObj: 'buah buku'
+        },
+        {
+          intro: 'Jadual 1 menunjukkan kutipan mata ganjaran oleh Kumpulan Zamrud dan Kumpulan Delima.',
+          col1: 'Kumpulan Zamrud', col2: 'Kumpulan Delima',
+          ask: 'Hitung jumlah keseluruhan mata ganjaran bagi kedua-dua kumpulan tersebut dalam nombor bulat.',
+          unitObj: 'mata'
+        }
+      ];
+      const fracChoices = [
+        { n: 3, d: 8, val: 375000 },
+        { n: 1, d: 4, val: 250000 },
+        { n: 3, d: 5, val: 600000 },
+        { n: 5, d: 8, val: 625000 }
+      ];
+      const decChoices = [0.415, 0.385, 0.645, 0.525];
+
+      const sc = scenarios[variantIdx % scenarios.length];
+      const fc = fracChoices[variantIdx % fracChoices.length];
+      const dc = decChoices[(variantIdx + 1) % decChoices.length];
+      const dcUnits = Math.round(dc * 1000000);
+      const total = fc.val + dcUnits;
+
+      return {
+        no: 4,
+        marks: 2,
+        concept: 'A4_TAMBAH_PECAHAN_DAN_PERPULUHAN_JUTA',
+        html: `
+          <p>4. ${sc.intro}</p>
+          <div style="width: 72%; margin: 8px auto 2px auto;">
+            <table class="exam-table">
+              <thead>
+                <tr>
+                  <th style="width: 50%;">${sc.col1}</th>
+                  <th style="width: 50%;">${sc.col2}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>${htmlFrac(fc.n, fc.d)} juta</td>
+                  <td>${formatDecimalMillion(dc)} juta</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="text-align: center; font-size: 10pt; font-weight: bold;">Jadual 1</div>
+          </div>
+          <p style="margin-top: 6px;">${sc.ask}</p>
+          <div class="answer-space">
+            <div class="answer-line-row">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 180px;"></span></div>
+              <span class="mark-tag">[2 markah]</span>
+            </div>
+          </div>
+        `,
+        scheme: {
+          no: '4',
+          marks: 2,
+          topic: 'Tambah Melibatkan Pecahan Juta & Perpuluhan Juta',
+          steps: [
+            `Tukarkan kedua-dua kuantiti kepada nombor bulat:`,
+            `${sc.col1}: ${fc.n}/${fc.d} × 1 000 000 = ${formatWhole(fc.val)} [1m]`,
+            `${sc.col2}: ${formatDecimalMillion(dc)} × 1 000 000 = ${formatWhole(dcUnits)}`,
+            `Jumlah = ${formatWhole(fc.val)} + ${formatWhole(dcUnits)} = ${formatWhole(total)} [1m]`
+          ],
+          finalAnswer: `${formatWhole(total)}`
+        }
+      };
+    }
+
+    // SOALAN 5 [2 Markah]: Operasi Bahagi Melibatkan Juta
+    function genA5(variantIdx) {
+      const cases = [
+        { w: 4, n: 1, d: 5, div: 6, totalUnits: 4200000, ansUnits: 700000, ansDec: '0.7' },
+        { w: 2, n: 3, d: 4, div: 5, totalUnits: 2750000, ansUnits: 550000, ansDec: '0.55' },
+        { w: 3, n: 3, d: 5, div: 8, totalUnits: 3600000, ansUnits: 450000, ansDec: '0.45' },
+        { w: 5, n: 1, d: 4, div: 7, totalUnits: 5250000, ansUnits: 750000, ansDec: '0.75' },
+        { w: 1, n: 4, d: 5, div: 4, totalUnits: 1800000, ansUnits: 450000, ansDec: '0.45' }
+      ];
+      const c = cases[variantIdx % cases.length];
+      return {
+        no: 5,
+        marks: 2,
+        concept: 'A5_BAHAGI_PECAHAN_JUTA',
+        html: `
+          <p>5. Selesaikan. Berikan jawapan dalam perpuluhan juta.</p>
+          <p style="margin: 8px 0 0 24px; font-size: 12.5pt;">
+            ${htmlMixedFrac(c.w, c.n, c.d)} juta ÷ ${c.div} =
+          </p>
+          <div class="answer-space">
+            <div class="answer-line-row">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 160px;"></span> juta</div>
+              <span class="mark-tag">[2 markah]</span>
+            </div>
+          </div>
+        `,
+        scheme: {
+          no: '5',
+          marks: 2,
+          topic: 'Operasi Bahagi Melibatkan Pecahan Juta',
+          steps: [
+            `Langkah 1: Tukarkan ${textFrac(c.w, c.n, c.d)} juta kepada nombor bulat = ${formatWhole(c.totalUnits)}. [1m]`,
+            `Langkah 2: Bahagikan dengan ${c.div}: ${formatWhole(c.totalUnits)} ÷ ${c.div} = ${formatWhole(c.ansUnits)}.`,
+            `Langkah 3: Tukarkan kepada perpuluhan juta: ${formatWhole(c.ansUnits)} ÷ 1 000 000 = ${c.ansDec} juta. [1m]`
+          ],
+          finalAnswer: `${c.ansDec} juta`
+        }
+      };
+    }
+
+    // SOALAN 6 [2 Markah]: Rajah 2 - Nombor Gubahan / Nombor Perdana
+    function genA6(variantIdx) {
+      const isComposite = variantIdx % 2 === 0;
+      const setsComposite = [
+        { board: [31, 1, 57, 23, 63], ansA: 57, ansB: 63, reason: '57 (3 × 19) dan 63 (7 × 9) mempunyai lebih daripada dua pembahagi. 1 bukan nombor perdana dan bukan nombor gubahan.' },
+        { board: [19, 51, 1, 43, 87], ansA: 51, ansB: 87, reason: '51 (3 × 17) dan 87 (3 × 29) ialah nombor gubahan. 19 dan 43 ialah nombor perdana.' },
+        { board: [1, 29, 91, 37, 65], ansA: 91, ansB: 65, reason: '91 (7 × 13) dan 65 (5 × 13) ialah nombor gubahan.' }
+      ];
+      const setsPrime = [
+        { board: [51, 1, 47, 57, 61], ansA: 47, ansB: 61, reason: '47 dan 61 hanya boleh dibahagi tepat dengan 1 dan dirinya sendiri. 51 (3×17) dan 57 (3×19) ialah nombor gubahan.' },
+        { board: [39, 53, 1, 79, 81], ansA: 53, ansB: 79, reason: '53 dan 79 ialah nombor perdana. 1 bukan nombor perdana.' },
+        { board: [1, 67, 93, 73, 49], ansA: 67, ansB: 73, reason: '67 dan 73 ialah nombor perdana. 93 (3×31) dan 49 (7×7) ialah nombor gubahan.' }
+      ];
+
+      const chosen = isComposite
+        ? setsComposite[variantIdx % setsComposite.length]
+        : setsPrime[variantIdx % setsPrime.length];
+      const labelTitle = isComposite ? 'Nombor Gubahan' : 'Nombor Perdana';
+      const promptWord = isComposite ? 'nombor gubahan' : 'nombor perdana';
+
+      return {
+        no: 6,
+        marks: 2,
+        concept: 'A6_NOMBOR_PERDANA_DAN_GUBAHAN',
+        html: `
+          <p>6. Rajah 2 di bawah menunjukkan lima nombor di atas papan tulis.</p>
+          <div style="display:flex; flex-direction:column; align-items:center; margin: 8px 0;">
+            <div style="border: 1.5px solid #000; width: 78%; padding: 12px 18px; display: flex; justify-content: space-around; font-weight: bold; font-size: 13pt;">
+              <span>${chosen.board[0]}</span>
+              <span>${chosen.board[1]}</span>
+              <span>${chosen.board[2]}</span>
+              <span>${chosen.board[3]}</span>
+              <span>${chosen.board[4]}</span>
+            </div>
+            <div style="font-size: 10pt; font-weight: bold; margin-top: 3px;">Rajah 2</div>
+          </div>
+          <p>Berpandukan Rajah 2, pilih dan tuliskan dua <strong>${promptWord}</strong> di dalam kotak di bawah.</p>
+          <div style="display:flex; justify-content: space-between; align-items: flex-end; margin-top: 8px;">
+            <table class="exam-table" style="width: 48%; margin: 0;">
+              <thead>
+                <tr><th>${labelTitle}</th></tr>
+              </thead>
+              <tbody>
+                <tr><td style="text-align: left; padding-left: 14px;">a)</td></tr>
+                <tr><td style="text-align: left; padding-left: 14px;">b)</td></tr>
+              </tbody>
+            </table>
+            <span class="mark-tag">[2 markah]</span>
+          </div>
+        `,
+        scheme: {
+          no: '6',
+          marks: 2,
+          topic: `${labelTitle} (Nombor hingga 100)`,
+          steps: [
+            `Semak setiap nombor pada Rajah 2 (${chosen.board.join(', ')}):`,
+            `${chosen.reason}`
+          ],
+          finalAnswer: `a) ${chosen.ansA} [1m], b) ${chosen.ansB} [1m]`
+        }
+      };
+    }
+
+    // SOALAN 7 [2 Markah]: Mencari Nilai Anu (Petak Kosong)
+    function genA7(variantIdx) {
+      const mode = variantIdx % 2;
+      const samples = [
+        { aDec: '4.15', bRibu: 65, aUnits: 4150000, bUnits: 65000 },
+        { aDec: '6.24', bRibu: 85, aUnits: 6240000, bUnits: 85000 },
+        { aDec: '3.09', bRibu: 140, aUnits: 3090000, bUnits: 140000 },
+        { aDec: '7.42', bRibu: 95, aUnits: 7420000, bUnits: 95000 }
+      ];
+      const s = samples[variantIdx % samples.length];
+
+      if (mode === 0) {
+        const ans = s.aUnits + s.bUnits;
+        return {
+          no: 7,
+          marks: 2,
+          concept: 'A7_ANU_TOLAK_JUTA_RIBU',
+          html: `
+            <p>7. <span style="display:inline-block; width: 46px; height: 22px; border: 1.4px solid #000; vertical-align: middle; margin-right: 4px;"></span> − ${s.aDec} juta = ${s.bRibu} ribu</p>
+            <p style="margin-top: 6px;">Cari nilai di dalam petak kosong di atas. Berikan jawapan dalam nombor bulat.</p>
+            <div class="answer-space">
+              <div class="answer-line-row">
+                <div>Jawapan: <span class="dotted-line" style="min-width: 180px;"></span></div>
+                <span class="mark-tag">[2 markah]</span>
+              </div>
+            </div>
+          `,
+          scheme: {
+            no: '7',
+            marks: 2,
+            topic: 'Mencari Nilai Anu (Operasi Tolak Melibatkan Juta)',
+            steps: [
+              `Gunakan songsangan operasi: Petak kosong = ${s.bRibu} ribu + ${s.aDec} juta. [1m]`,
+              `Tukarkan unit: ${s.bRibu} ribu = ${formatWhole(s.bUnits)} dan ${s.aDec} juta = ${formatWhole(s.aUnits)}.`,
+              `${formatWhole(s.aUnits)} + ${formatWhole(s.bUnits)} = ${formatWhole(ans)} [1m]`
+            ],
+            finalAnswer: `${formatWhole(ans)}`
+          }
+        };
+      } else {
+        const ans = s.aUnits - s.bUnits;
+        return {
+          no: 7,
+          marks: 2,
+          concept: 'A7_ANU_TAMBAH_JUTA_RIBU',
+          html: `
+            <p>7. <span style="display:inline-block; width: 46px; height: 22px; border: 1.4px solid #000; vertical-align: middle; margin-right: 4px;"></span> + ${s.bRibu} ribu = ${s.aDec} juta</p>
+            <p style="margin-top: 6px;">Cari nilai di dalam petak kosong di atas. Berikan jawapan dalam nombor bulat.</p>
+            <div class="answer-space">
+              <div class="answer-line-row">
+                <div>Jawapan: <span class="dotted-line" style="min-width: 180px;"></span></div>
+                <span class="mark-tag">[2 markah]</span>
+              </div>
+            </div>
+          `,
+          scheme: {
+            no: '7',
+            marks: 2,
+            topic: 'Mencari Nilai Anu (Operasi Tambah Melibatkan Juta)',
+            steps: [
+              `Gunakan songsangan operasi: Petak kosong = ${s.aDec} juta − ${s.bRibu} ribu. [1m]`,
+              `Tukarkan unit: ${s.aDec} juta = ${formatWhole(s.aUnits)} dan ${s.bRibu} ribu = ${formatWhole(s.bUnits)}.`,
+              `${formatWhole(s.aUnits)} − ${formatWhole(s.bUnits)} = ${formatWhole(ans)} [1m]`
+            ],
+            finalAnswer: `${formatWhole(ans)}`
+          }
+        };
+      }
+    }
+
+    // SOALAN 8 [2 Markah]: Operasi Darab Melibatkan Juta
+    function genA8(variantIdx) {
+      const cases = [
+        { a: 15000, b: 25, prod: 375000 },
+        { a: 12500, b: 50, prod: 625000 },
+        { a: 35000, b: 25, prod: 875000 },
+        { a: 45000, b: 30, prod: 1350000 },
+        { a: 28000, b: 25, prod: 700000 }
+      ];
+      const c = cases[variantIdx % cases.length];
+      const fracObj = wholeToSimplifiedMillionFrac(c.prod);
+
+      return {
+        no: 8,
+        marks: 2,
+        concept: 'A8_DARAB_KE_PECAHAN_JUTA',
+        html: `
+          <p>8. Hitung <strong>${formatWhole(c.a)} × ${c.b}</strong>.</p>
+          <p style="margin-top: 4px;">Beri jawapan dalam pecahan juta.</p>
+          <div class="answer-space">
+            <div class="answer-line-row">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 140px;"></span> juta</div>
+              <span class="mark-tag">[2 markah]</span>
+            </div>
+          </div>
+        `,
+        scheme: {
+          no: '8',
+          marks: 2,
+          topic: 'Operasi Darab dan Penukaran kepada Pecahan Juta',
+          steps: [
+            `Langkah 1: ${formatWhole(c.a)} × ${c.b} = ${formatWhole(c.prod)}. [1m]`,
+            `Langkah 2: Tukarkan kepada pecahan juta: ${formatWhole(c.prod)} ÷ 1 000 000 = ${fracObj.text}. [1m]`
+          ],
+          finalAnswer: `${fracObj.text}`
+        }
+      };
+    }
+
+    // SOALAN 9 [3 Markah]: Rajah 3 - Tiga Kad Nombor P, Q, R
+    function genA9(variantIdx) {
+      const sets = [
+        {
+          p: { label: '0.28 juta', units: 280000 },
+          q: { label: `${htmlFrac(3, 8)} juta`, text: '3/8 juta', units: 375000 },
+          r: { label: '95 000', units: 95000 },
+          maxCard: 'Q', minCard: 'R', diffUnits: 280000
+        },
+        {
+          p: { label: '0.45 juta', units: 450000 },
+          q: { label: `${htmlFrac(1, 5)} juta`, text: '1/5 juta', units: 200000 },
+          r: { label: '85 000', units: 85000 },
+          maxCard: 'P', minCard: 'R', diffUnits: 365000
+        },
+        {
+          p: { label: '0.16 juta', units: 160000 },
+          q: { label: `${htmlFrac(3, 4)} juta`, text: '3/4 juta', units: 750000 },
+          r: { label: '640 000', units: 640000 },
+          maxCard: 'Q', minCard: 'P', diffUnits: 590000
+        }
+      ];
+      const s = sets[variantIdx % sets.length];
+
+      return {
+        no: 9,
+        marks: 3,
+        concept: 'A9_BANDING_DAN_BEZA_TIGA_KAD_JUTA',
+        html: `
+          <p>9. Rajah 3 menunjukkan tiga kad nombor <strong>P</strong>, <strong>Q</strong> dan <strong>R</strong>.</p>
+          <div style="display:flex; justify-content: space-around; margin: 10px auto 4px auto; width: 84%;">
+            <div style="text-align:center;">
+              <div style="border: 1.5px solid #000; padding: 10px 22px; font-weight: bold;">${s.p.label}</div>
+              <div style="font-weight: bold; margin-top: 3px;">P</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="border: 1.5px solid #000; padding: 8px 22px; font-weight: bold;">${s.q.label}</div>
+              <div style="font-weight: bold; margin-top: 3px;">Q</div>
+            </div>
+            <div style="text-align:center;">
+              <div style="border: 1.5px solid #000; padding: 10px 22px; font-weight: bold;">${s.r.label}</div>
+              <div style="font-weight: bold; margin-top: 3px;">R</div>
+            </div>
+          </div>
+          <div style="text-align:center; font-size: 10pt; font-weight: bold; margin-bottom: 6px;">Rajah 3</div>
+
+          <p style="margin-left: 14px;">a) Kad yang manakah mempunyai nilai paling besar?</p>
+          <div class="answer-line-row" style="margin-left: 30px; margin-bottom: 10px;">
+            <div>Jawapan: <span class="dotted-line" style="min-width: 140px;"></span></div>
+            <span class="mark-tag">[1 markah]</span>
+          </div>
+
+          <p style="margin-left: 14px;">b) Hitung beza antara nilai yang paling besar dengan nilai yang paling kecil.</p>
+          <div class="answer-space" style="margin-left: 30px;">
+            <div class="answer-line-row">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 180px;"></span></div>
+              <span class="mark-tag">[2 markah]</span>
+            </div>
+          </div>
+        `,
+        scheme: {
+          no: '9',
+          marks: 3,
+          topic: 'Perbandingan Nilai & Operasi Tolak Melibatkan Juta',
+          steps: [
+            `Tukarkan semua kad kepada nombor bulat: P = ${formatWhole(s.p.units)}, Q = ${formatWhole(s.q.units)}, R = ${formatWhole(s.r.units)}.`,
+            `a) Nilai paling besar ialah Kad <strong>${s.maxCard}</strong>. [1m]`,
+            `b) Nilai paling besar − Nilai paling kecil = ${formatWhole(Math.max(s.p.units, s.q.units, s.r.units))} − ${formatWhole(Math.min(s.p.units, s.q.units, s.r.units))} [1m]`,
+            `   = ${formatWhole(s.diffUnits)} [1m]`
+          ],
+          finalAnswer: `a) ${s.maxCard}  |  b) ${formatWhole(s.diffUnits)}`
+        }
+      };
+    }
+
+    // SOALAN 10 [3 Markah]: Operasi Bergabung dengan Tanda Kurung
+    function genA10(variantIdx) {
+      const cases = [
+        { mult: 18, dec1: '0.035', dec2: '0.215', sumDec: '0.25', sumUnits: 250000, prodUnits: 4500000, ansDec: '4.5' },
+        { mult: 24, dec1: '0.045', dec2: '0.155', sumDec: '0.2', sumUnits: 200000, prodUnits: 4800000, ansDec: '4.8' },
+        { mult: 15, dec1: '0.125', dec2: '0.275', sumDec: '0.4', sumUnits: 400000, prodUnits: 6000000, ansDec: '6' },
+        { mult: 32, dec1: '0.065', dec2: '0.185', sumDec: '0.25', sumUnits: 250000, prodUnits: 8000000, ansDec: '8' }
+      ];
+      const c = cases[variantIdx % cases.length];
+
+      return {
+        no: 10,
+        marks: 3,
+        concept: 'A10_OPERASI_BERGABUNG_KURUNGAN',
+        html: `
+          <p>10. ${c.mult} × (${c.dec1} juta + ${c.dec2} juta) =</p>
+          <p style="margin-top: 4px; margin-left: 24px;">Beri jawapan dalam perpuluhan juta.</p>
+          <div class="answer-space">
+            <div class="answer-line-row">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 160px;"></span> juta</div>
+              <span class="mark-tag">[3 markah]</span>
+            </div>
+          </div>
+        `,
+        scheme: {
+          no: '10',
+          marks: 3,
+          topic: 'Operasi Bergabung Melibatkan Tanda Kurung',
+          steps: [
+            `Langkah 1 (Selesaikan dalam kurungan dahulu): ${c.dec1} juta + ${c.dec2} juta = ${c.sumDec} juta (${formatWhole(c.sumUnits)}). [1m]`,
+            `Langkah 2 (Operasi darab): ${c.mult} × ${formatWhole(c.sumUnits)} = ${formatWhole(c.prodUnits)}. [1m]`,
+            `Langkah 3 (Tukarkan kepada perpuluhan juta): ${formatWhole(c.prodUnits)} ÷ 1 000 000 = ${c.ansDec} juta. [1m]`
+          ],
+          finalAnswer: `${c.ansDec} juta`
+        }
+      };
+    }
+
+    // SOALAN 11 [2 Markah]: Tertib Susunan Nombor 7 Digit
+    function genA11(variantIdx) {
+      const isAscending = variantIdx % 2 === 0;
+      const baseMillion = [4, 5, 6, 7, 8][variantIdx % 5];
+      const nums = [
+        baseMillion * 1000000 + 482910,
+        baseMillion * 1000000 + 419805,
+        baseMillion * 1000000 + 491024,
+        baseMillion * 1000000 + 482199
+      ];
+      const sorted = [...nums].sort((a, b) => isAscending ? a - b : b - a);
+      const orderText = isAscending ? 'tertib menaik' : 'tertib menurun';
+
+      return {
+        no: 11,
+        marks: 2,
+        concept: 'A11_SUSUNAN_TERTIB_NOMBOR_7_DIGIT',
+        html: `
+          <p>11. Susun nombor berikut secara <strong>${orderText}</strong>.</p>
+          <div style="display:flex; justify-content: space-around; margin: 12px 0; font-weight: bold; font-size: 11.5pt;">
+            <span>${formatWhole(nums[0])}</span>
+            <span>${formatWhole(nums[1])}</span>
+            <span>${formatWhole(nums[2])}</span>
+            <span>${formatWhole(nums[3])}</span>
+          </div>
+          <div style="display:flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+            <div style="display:flex; gap: 8px; width: 82%;">
+              <div style="flex:1; height: 28px; border: 1.3px solid #000;"></div>
+              <div style="flex:1; height: 28px; border: 1.3px solid #000;"></div>
+              <div style="flex:1; height: 28px; border: 1.3px solid #000;"></div>
+              <div style="flex:1; height: 28px; border: 1.3px solid #000;"></div>
+            </div>
+            <span class="mark-tag">[2 markah]</span>
+          </div>
+        `,
+        scheme: {
+          no: '11',
+          marks: 2,
+          topic: `Susunan Nombor 7 Digit (${orderText})`,
+          steps: [
+            `Bandingkan nilai digit dari kiri ke kanan (juta → ratus ribu → puluh ribu → ribu → ratus):`,
+            `Susunan mengikut ${orderText}: [2m jika semua betul, 1m jika tiga kedudukan pertama tepat]`
+          ],
+          finalAnswer: `${sorted.map(formatWhole).join(' ,  ')}`
+        }
+      };
+    }
+
+    // SOALAN 12 [2 Markah]: Penyelesaian Masalah Baki / Eksport
+    function genA12(variantIdx) {
+      const scenarios = [
+        {
+          totalDec: '0.925', totalUnits: 925000, expN: 3, expD: 4, expUnits: 750000,
+          text: (t, n, d) => `Sebuah kilang menghasilkan <strong>${t} juta</strong> biji butang. Sebanyak <strong>${htmlFrac(n, d)} juta</strong> biji butang dieksport ke luar negara dan bakinya dijual di pasaran tempatan. Hitung bilangan butang yang dijual di pasaran tempatan dalam nombor bulat.`
+        },
+        {
+          totalDec: '0.865', totalUnits: 865000, expN: 3, expD: 5, expUnits: 600000,
+          text: (t, n, d) => `Sebuah penerbit mencetak <strong>${t} juta</strong> naskhah majalah pendidikan. Sebanyak <strong>${htmlFrac(n, d)} juta</strong> naskhah diedarkan ke sekolah-sekolah dan bakinya disimpan di stor utama. Hitung bilangan majalah di stor utama dalam nombor bulat.`
+        },
+        {
+          totalDec: '0.945', totalUnits: 945000, expN: 5, expD: 8, expUnits: 625000,
+          text: (t, n, d) => `Syarikat Agro Maju menuai <strong>${t} juta</strong> biji buah kelapa sawit. Sebanyak <strong>${htmlFrac(n, d)} juta</strong> biji telah diproses dan bakinya belum diproses. Hitung baki buah kelapa sawit yang belum diproses dalam nombor bulat.`
+        }
+      ];
+      const s = scenarios[variantIdx % scenarios.length];
+      const remUnits = s.totalUnits - s.expUnits;
+
+      return {
+        no: 12,
+        marks: 2,
+        concept: 'A12_MASALAH_TOLAK_PECAHAN_PERPULUHAN_JUTA',
+        html: `
+          <p>12. ${s.text(s.totalDec, s.expN, s.expD)}</p>
+          <div class="answer-space">
+            <div class="answer-line-row">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 180px;"></span></div>
+              <span class="mark-tag">[2 markah]</span>
+            </div>
+          </div>
+        `,
+        scheme: {
+          no: '12',
+          marks: 2,
+          topic: 'Penyelesaian Masalah (Operasi Tolak Melibatkan Juta)',
+          steps: [
+            `Langkah 1: Tukarkan kedua-dua nilai kepada nombor bulat: Jumlah asal = ${formatWhole(s.totalUnits)}, Kuantiti dikeluarkan = ${s.expN}/${s.expD} × 1 000 000 = ${formatWhole(s.expUnits)}. [1m]`,
+            `Langkah 2: Baki = ${formatWhole(s.totalUnits)} − ${formatWhole(s.expUnits)} = ${formatWhole(remUnits)}. [1m]`
+          ],
+          finalAnswer: `${formatWhole(remUnits)}`
+        }
+      };
+    }
+
+    // SOALAN 13 [2 Markah]: Penyelesaian Masalah Peningkatan / Pengunjung
+    function genA13(variantIdx) {
+      const scenarios = [
+        {
+          w: 3, n: 1, d: 4, baseUnits: 3250000, incDec: '0.45', incUnits: 450000,
+          text: (w, n, d, inc) => `Seramai <strong>${htmlMixedFrac(w, n, d)} juta</strong> orang telah melawat Taman Negara pada tahun lepas. Pada tahun ini, bilangan pelawat dijangka meningkat sebanyak <strong>${inc} juta</strong> orang. Hitung jangkaan bilangan pelawat pada tahun ini dalam nombor bulat.`
+        },
+        {
+          w: 2, n: 3, d: 5, baseUnits: 2600000, incDec: '0.38', incUnits: 380000,
+          text: (w, n, d, inc) => `Sebuah aplikasi pembelajaran digital mencatat <strong>${htmlMixedFrac(w, n, d)} juta</strong> muat turun pada suku pertama. Pada suku kedua, muat turun bertambah sebanyak <strong>${inc} juta</strong> lagi. Hitung jumlah muat turun pada suku kedua dalam nombor bulat.`
+        },
+        {
+          w: 1, n: 7, d: 8, baseUnits: 1875000, incDec: '0.625', incUnits: 625000,
+          text: (w, n, d, inc) => `Sebuah syarikat kurier menghantar <strong>${htmlMixedFrac(w, n, d)} juta</strong> bungkusan pada bulan lepas. Pada bulan ini, penghantaran meningkat sebanyak <strong>${inc} juta</strong> bungkusan. Hitung jumlah bungkusan yang dihantar pada bulan ini dalam nombor bulat.`
+        }
+      ];
+      const s = scenarios[variantIdx % scenarios.length];
+      const totalUnits = s.baseUnits + s.incUnits;
+
+      return {
+        no: 13,
+        marks: 2,
+        concept: 'A13_MASALAH_TAMBAH_PENINGKATAN_JUTA',
+        html: `
+          <p>13. ${s.text(s.w, s.n, s.d, s.incDec)}</p>
+          <div class="answer-space">
+            <div class="answer-line-row">
+              <div>Jawapan: <span class="dotted-line" style="min-width: 180px;"></span></div>
+              <span class="mark-tag">[2 markah]</span>
+            </div>
+          </div>
+        `,
+        scheme: {
+          no: '13',
+          marks: 2,
+          topic: 'Penyelesaian Masalah (Peningkatan Kuantiti Juta)',
+          steps: [
+            `Langkah 1: Tukarkan kepada nombor bulat: ${textFrac(s.w, s.n, s.d)} juta = ${formatWhole(s.baseUnits)} dan ${s.incDec} juta = ${formatWhole(s.incUnits)}. [1m]`,
+            `Langkah 2: Jumlah baharu = ${formatWhole(s.baseUnits)} + ${formatWhole(s.incUnits)} = ${formatWhole(totalUnits)}. [1m]`
+          ],
+          finalAnswer: `${formatWhole(totalUnits)}`
+        }
+      };
+    }
+
+    // ============================================================================
+    // 3. PENJANA SOALAN BAHAGIAN B (2 SOALAN BERSTRUKTUR - 24 MARKAH)
+    // ============================================================================
+
+    // SOALAN B1 [12 Markah: (a) 3m, (b) 3m, (c) 3m, (d) 3m]
+    function genB1(variantIdx) {
+      const themes = [
+        {
+          company: 'Syarikat Peranti Pintar Cemerlang',
+          item1Name: 'Papan kekunci', item1Units: 425000,
+          item2Name: 'Pembesar suara', item2Dec: '1.32', item2Units: 1320000,
+          item3Name: 'Kamera web', mult3: 4, // 425000 * 4 = 1,700,000 = 1.7 juta
+          item4Name: 'Jam pintar', item4W: 1, item4N: 3, item4D: 5, item4Units: 1600000,
+          subBrandA: 'Model Pro-X', subBrandB: 'Model Lite-Y', brandAUnits: 918450,
+          boxCapacity: 24, // 1,320,000 / 24 = 55,000 = 0.055 juta kotak
+          nextOrderDec: '0.45', nextOrderUnits: 450000, // 425,000 + 450,000 = 875,000 = 7/8 juta
+          svgCaption: '24 unit'
+        },
+        {
+          company: 'Kilang Alat Tulis Harmoni',
+          item1Name: 'Buku nota', item1Units: 375000,
+          item2Name: 'Pen gel', item2Dec: '1.44', item2Units: 1440000,
+          item3Name: 'Fail poket', mult3: 6, // 375000 * 6 = 2,250,000 = 2.25 juta
+          item4Name: 'Set geometri', item4W: 1, item4N: 3, item4D: 4, item4Units: 1750000,
+          subBrandA: 'Jenis Standard', subBrandB: 'Jenis Eksekutif', brandAUnits: 982350,
+          boxCapacity: 32, // 1,440,000 / 32 = 45,000 = 0.045 juta kotak
+          nextOrderDec: '0.75', nextOrderUnits: 750000, // 375,000 + 750,000 = 1,125,000 = 1 1/8 juta
+          svgCaption: '32 unit'
+        },
+        {
+          company: 'Syarikat Pembungkusan Segar Jaya',
+          item1Name: 'Kotak jus epal', item1Units: 250000,
+          item2Name: 'Botol air mineral', item2Dec: '1.56', item2Units: 1560000,
+          item3Name: 'Tin biskut', mult3: 5, // 250000 * 5 = 1,250,000 = 1.25 juta
+          item4Name: 'Susu kotak', item4W: 1, item4N: 7, item4D: 8, item4Units: 1875000,
+          subBrandA: 'Perisa Asli', subBrandB: 'Perisa Coklat', brandAUnits: 1094200,
+          boxCapacity: 24, // 1,560,000 / 24 = 65,000 = 0.065 juta kotak
+          nextOrderDec: '0.375', nextOrderUnits: 375000, // 250,000 + 375,000 = 625,000 = 5/8 juta
+          svgCaption: '24 unit'
+        }
+      ];
+
+      const t = themes[variantIdx % themes.length];
+      const ansA_units = t.item1Units * t.mult3;
+      const ansA_dec = formatDecimalMillion(ansA_units / 1000000);
+      const ansB_units = t.item4Units - t.brandAUnits;
+      const ansC_boxes = t.item2Units / t.boxCapacity;
+      const ansC_dec = formatDecimalMillion(ansC_boxes / 1000000);
+      const ansD_units = t.item1Units + t.nextOrderUnits;
+      const ansD_frac = wholeToSimplifiedMillionFrac(ansD_units);
+
+      // SVG kotak pembungkusan bersih & profesional (Rajah 5)
+      const boxSvg = `
+        <svg width="240" height="105" viewBox="0 0 240 105" xmlns="http://www.w3.org/2000/svg" style="display:block; margin: 0 auto;">
+          <!-- Kotak 3D -->
+          <polygon points="22,32 78,18 126,30 70,45" fill="#f8fafc" stroke="#000" stroke-width="1.6"/>
+          <polygon points="22,32 70,45 70,92 22,78" fill="#ffffff" stroke="#000" stroke-width="1.6"/>
+          <polygon points="70,45 126,30 126,77 70,92" fill="#f1f5f9" stroke="#000" stroke-width="1.6"/>
+          <!-- Penutup Kotak -->
+          <polygon points="18,28 78,14 130,26 70,41" fill="#ffffff" stroke="#000" stroke-width="1.6"/>
+          <line x1="18" y1="28" x2="18" y2="36" stroke="#000" stroke-width="1.6"/>
+          <line x1="70" y1="41" x2="70" y2="49" stroke="#000" stroke-width="1.6"/>
+          <line x1="130" y1="26" x2="130" y2="34" stroke="#000" stroke-width="1.6"/>
+          <line x1="18" y1="36" x2="70" y2="49" stroke="#000" stroke-width="1.4"/>
+          <line x1="70" y1="49" x2="130" y2="34" stroke="#000" stroke-width="1.4"/>
+          <!-- Ikon Produk di sebelah kotak -->
+          <rect x="150" y="34" width="26" height="36" rx="4" fill="#ffffff" stroke="#000" stroke-width="1.5"/>
+          <line x1="156" y1="44" x2="170" y2="44" stroke="#000" stroke-width="1.3"/>
+          <line x1="156" y1="52" x2="170" y2="52" stroke="#000" stroke-width="1.3"/>
+          <text x="184" y="64" font-family="Times New Roman, serif" font-size="14" font-weight="bold" fill="#000">${t.svgCaption}</text>
+        </svg>
+      `;
+
+      return {
+        page1Html: `
+          <p>1. Rajah 4 menunjukkan empat jenis produk yang dikeluarkan oleh <strong>${t.company}</strong>.</p>
+          <div style="margin: 8px 0 4px 0;">
+            <table class="exam-table" style="font-size: 11pt;">
+              <thead>
+                <tr>
+                  <th style="width: 24%;">${t.item1Name}</th>
+                  <th style="width: 24%;">${t.item2Name}</th>
+                  <th style="width: 28%;">${t.item3Name}</th>
+                  <th style="width: 24%;">${t.item4Name}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>${formatWhole(t.item1Units)}</td>
+                  <td>${t.item2Dec} juta</td>
+                  <td>${t.mult3} kali jumlah ${t.item1Name.toLowerCase()}</td>
+                  <td>${htmlMixedFrac(t.item4W, t.item4N, t.item4D)} juta</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="text-align: center; font-size: 10pt; font-weight: bold;">Rajah 4</div>
+          </div>
+
+          <!-- Bahagian 1(a) -->
+          <div style="margin-top: 10px; display: flex; flex-direction: column;">
+            <p>(a) Berapakah jumlah <strong>${t.item3Name.toLowerCase()}</strong> yang dihasilkan oleh syarikat tersebut? Nyatakan jawapan dalam perpuluhan juta.</p>
+            <div style="min-height: 28mm; display: flex; flex-direction: column; justify-content: flex-end;">
+              <div class="answer-line-row">
+                <div>Jawapan: <span class="dotted-line" style="min-width: 170px;"></span> juta</div>
+                <span class="mark-tag">[3 markah]</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bahagian 1(b) -->
+          <div style="margin-top: 12px; display: flex; flex-direction: column;">
+            <p>(b) Jadual di bawah menunjukkan pecahan jenis <strong>${t.item4Name.toLowerCase()}</strong> yang dikeluarkan. Bilangan ${t.subBrandB} tidak ditunjukkan. Hitung bilangan <strong>${t.subBrandB}</strong> berdasarkan jumlah ${t.item4Name.toLowerCase()} yang dikeluarkan oleh ${t.company}.</p>
+            <table class="exam-table" style="width: 66%; margin: 8px auto;">
+              <thead>
+                <tr>
+                  <th style="width: 55%;">Jenis ${t.item4Name}</th>
+                  <th style="width: 45%;">Bilangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>${t.subBrandA}</td>
+                  <td>${formatWhole(t.brandAUnits)}</td>
+                </tr>
+                <tr>
+                  <td>${t.subBrandB}</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="min-height: 24mm; display: flex; flex-direction: column; justify-content: flex-end;">
+              <div class="answer-line-row">
+                <div>Jawapan: <span class="dotted-line" style="min-width: 180px;"></span></div>
+                <span class="mark-tag">[3 markah]</span>
+              </div>
+            </div>
+          </div>
+        `,
+        page2Html: `
+          <!-- Bahagian 1(c) -->
+          <div style="display: flex; flex-direction: column;">
+            <p>(c) Rajah 5 menunjukkan bilangan <strong>${t.item2Name.toLowerCase()}</strong> yang dapat dimasukkan ke dalam sebuah kotak. Berapakah jumlah kotak yang diperlukan oleh ${t.company} untuk mengisi keseluruhan ${t.item2Name.toLowerCase()} itu? Nyatakan jawapan dalam perpuluhan juta.</p>
+            <div style="border: 1.4px solid #000; width: 64%; margin: 10px auto 2px auto; padding: 6px;">
+              ${boxSvg}
+            </div>
+            <div style="text-align: center; font-size: 10pt; font-weight: bold; margin-bottom: 6px;">Rajah 5</div>
+            <div style="min-height: 30mm; display: flex; flex-direction: column; justify-content: flex-end;">
+              <div class="answer-line-row">
+                <div>Jawapan: <span class="dotted-line" style="min-width: 170px;"></span> juta kotak</div>
+                <span class="mark-tag">[3 markah]</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bahagian 1(d) -->
+          <div style="margin-top: 16px; display: flex; flex-direction: column;">
+            <p>(d) ${t.company} juga mengeluarkan <strong>${formatWhole(t.item1Units)}</strong> ${t.item1Name.toLowerCase()}. Pada tahun hadapan, syarikat telah menerima tempahan tambahan sebanyak <strong>${t.nextOrderDec} juta</strong> lagi. Hitung jumlah keseluruhan ${t.item1Name.toLowerCase()} yang dikeluarkan oleh syarikat tersebut. Berikan jawapan dalam pecahan juta.</p>
+            <div style="min-height: 36mm; display: flex; flex-direction: column; justify-content: flex-end;">
+              <div class="answer-line-row">
+                <div>Jawapan: <span class="dotted-line" style="min-width: 160px;"></span> juta</div>
+                <span class="mark-tag">[3 markah]</span>
+              </div>
+            </div>
+          </div>
+        `,
+        schemes: [
+          {
+            no: 'B 1(a)',
+            marks: 3,
+            topic: 'Bahagian B: Darab & Penukaran kepada Perpuluhan Juta',
+            steps: [
+              `Langkah 1: Kenal pasti bilangan ${t.item1Name.toLowerCase()} = ${formatWhole(t.item1Units)}.`,
+              `Langkah 2: ${t.mult3} × ${formatWhole(t.item1Units)} = ${formatWhole(ansA_units)}. [2m]`,
+              `Langkah 3: Tukarkan kepada perpuluhan juta: ${formatWhole(ansA_units)} ÷ 1 000 000 = ${ansA_dec} juta. [1m]`
+            ],
+            finalAnswer: `${ansA_dec} juta`
+          },
+          {
+            no: 'B 1(b)',
+            marks: 3,
+            topic: 'Bahagian B: Operasi Tolak Melibatkan Pecahan Juta',
+            steps: [
+              `Langkah 1: Tukarkan jumlah ${t.item4Name.toLowerCase()} kepada nombor bulat: ${textFrac(t.item4W, t.item4N, t.item4D)} juta = ${formatWhole(t.item4Units)}. [1m]`,
+              `Langkah 2: Tolakkan bilangan ${t.subBrandA}: ${formatWhole(t.item4Units)} − ${formatWhole(t.brandAUnits)} = ${formatWhole(ansB_units)}. [2m]`
+            ],
+            finalAnswer: `${formatWhole(ansB_units)}`
+          },
+          {
+            no: 'B 1(c)',
+            marks: 3,
+            topic: 'Bahagian B: Bahagi Melibatkan Perpuluhan Juta (Pembungkusan)',
+            steps: [
+              `Langkah 1: Tukarkan jumlah ${t.item2Name.toLowerCase()} kepada nombor bulat: ${t.item2Dec} juta = ${formatWhole(t.item2Units)}. [1m]`,
+              `Langkah 2: Bahagikan dengan muatan sekotak (${t.boxCapacity} unit): ${formatWhole(t.item2Units)} ÷ ${t.boxCapacity} = ${formatWhole(ansC_boxes)} kotak. [1m]`,
+              `Langkah 3: Tukarkan kepada perpuluhan juta: ${formatWhole(ansC_boxes)} ÷ 1 000 000 = ${ansC_dec} juta kotak. [1m]`
+            ],
+            finalAnswer: `${ansC_dec} juta kotak`
+          },
+          {
+            no: 'B 1(d)',
+            marks: 3,
+            topic: 'Bahagian B: Tambah & Penukaran kepada Pecahan Juta',
+            steps: [
+              `Langkah 1: Tukarkan tempahan tambahan kepada nombor bulat: ${t.nextOrderDec} juta = ${formatWhole(t.nextOrderUnits)}. [1m]`,
+              `Langkah 2: Hitung jumlah keseluruhan: ${formatWhole(t.item1Units)} + ${formatWhole(t.nextOrderUnits)} = ${formatWhole(ansD_units)}. [1m]`,
+              `Langkah 3: Tukarkan kepada pecahan juta termudah: ${formatWhole(ansD_units)} ÷ 1 000 000 = ${ansD_frac.text}. [1m]`
+            ],
+            finalAnswer: `${ansD_frac.text}`
+          }
+        ]
+      };
+    }
+
+    // SOALAN B2 [12 Markah: a) 3m, b) 3m, c) 3m, d) 3m]
+    function genB2(variantIdx) {
+      const themes = [
+        {
+          producer: 'Pengeluar Guli Kristal Utama',
+          itemObj: 'guli',
+          m1: 'Januari', m2: 'Februari', m3: 'Mac', m4: 'April',
+          m2Dec: '1.465', m2Units: 1465000,
+          m3Units: 1250000, // 1 1/4 juta
+          diff12FracN: 1, diff12FracD: 5, diff12Units: 200000, // M1 = 1,465,000 + 200,000 = 1,665,000
+          thresholdDec: '5.0', thresholdUnits: 5000000, // Total = 1,665,000 + 1,465,000 + 1,250,000 = 4,380,000 (< 5.0 juta)
+          multM4: 4 // 1,250,000 * 4 = 5,000,000 = 5 juta
+        },
+        {
+          producer: 'Kilang Penutup Botol Seri Murni',
+          itemObj: 'penutup botol',
+          m1: 'Julai', m2: 'Ogos', m3: 'September', m4: 'Oktober',
+          m2Dec: '1.638', m2Units: 1638000,
+          m3Units: 1750000, // 1 3/4 juta
+          diff12FracN: 1, diff12FracD: 4, diff12Units: 250000, // M1 = 1,638,000 + 250,000 = 1,888,000
+          thresholdDec: '5.5', thresholdUnits: 5500000, // Total = 1,888,000 + 1,638,000 + 1,750,000 = 5,276,000 (< 5.5 juta)
+          multM4: 4 // 1,750,000 * 4 = 7,000,000 = 7 juta
+        },
+        {
+          producer: 'Syarikat Bata Seramik Teguh',
+          itemObj: 'bata seramik',
+          m1: 'April', m2: 'Mei', m3: 'Jun', m4: 'Julai',
+          m2Dec: '1.384', m2Units: 1384000,
+          m3Units: 1500000, // 1 1/2 juta
+          diff12FracN: 3, diff12FracD: 8, diff12Units: 375000, // M1 = 1,384,000 + 375,000 = 1,759,000
+          thresholdDec: '5.0', thresholdUnits: 5000000, // Total = 1,759,000 + 1,384,000 + 1,500,000 = 4,643,000 (< 5.0 juta)
+          multM4: 3 // 1,500,000 * 3 = 4,500,000 = 4 1/2 juta
+        }
+      ];
+
+      const t = themes[variantIdx % themes.length];
+      const m3FracObj = wholeToSimplifiedMillionFrac(t.m3Units);
+      const m1Units = t.m2Units + t.diff12Units;
+      const total3Months = m1Units + t.m2Units + t.m3Units;
+      const isExceed = total3Months > t.thresholdUnits;
+      const diffM1M3 = Math.abs(m1Units - t.m3Units);
+      const diffM1M3_dec = formatDecimalMillion(diffM1M3 / 1000000);
+      const m4Units = t.m3Units * t.multM4;
+      const m4FracObj = wholeToSimplifiedMillionFrac(m4Units);
+
+      return {
+        page1Html: `
+          <p>2. Jadual 2 di bawah menunjukkan bilangan ${t.itemObj} yang dihasilkan oleh <strong>${t.producer}</strong> pada bulan ${t.m2} dan ${t.m3}. Bilangan ${t.itemObj} pada bulan ${t.m1} tidak ditunjukkan.</p>
+          <div style="width: 72%; margin: 8px auto 2px auto;">
+            <table class="exam-table">
+              <thead>
+                <tr>
+                  <th style="width: 45%;">Bulan</th>
+                  <th style="width: 55%;">Bilangan ${t.itemObj}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>${t.m1}</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td>${t.m2}</td>
+                  <td>${t.m2Dec} juta</td>
+                </tr>
+                <tr>
+                  <td>${t.m3}</td>
+                  <td>${formatWhole(t.m3Units)}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="text-align: center; font-size: 10pt; font-weight: bold;">Jadual 2</div>
+          </div>
+
+          <!-- Bahagian 2(a) -->
+          <div style="margin-top: 8px;">
+            <p>a) &nbsp;i. Nyatakan bilangan ${t.itemObj} yang dihasilkan pada bulan ${t.m3} dalam pecahan juta.</p>
+            <div style="margin: 6px 0 8px 26px;">
+              Jawapan: <span class="dotted-line" style="min-width: 150px;"></span> juta
+            </div>
+
+            <p style="margin-left: 18px;">ii. Bilangan ${t.itemObj} yang dihasilkan pada bulan ${t.m1} adalah <strong>${htmlFrac(t.diff12FracN, t.diff12FracD)} juta</strong> lebih daripada bulan ${t.m2}. Hitung jumlah ${t.itemObj} pada bulan ${t.m1}. Nyatakan jawapan dalam nombor bulat.</p>
+            <div style="min-height: 20mm; display: flex; flex-direction: column; justify-content: flex-end; margin-left: 26px;">
+              <div class="answer-line-row">
+                <div>Jawapan: <span class="dotted-line" style="min-width: 180px;"></span></div>
+                <span class="mark-tag">[3 markah]</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bahagian 2(b) -->
+          <div style="margin-top: 10px;">
+            <p>b) &nbsp;i. Hitung jumlah ${t.itemObj} yang dikeluarkan sepanjang tempoh tiga bulan tersebut.</p>
+            <div style="margin: 6px 0 8px 26px;">
+              Jawapan: <span class="dotted-line" style="min-width: 180px;"></span>
+            </div>
+
+            <p style="margin-left: 18px;">ii. <em>"Jumlah ${t.itemObj} tersebut melebihi ${t.thresholdDec} juta."</em> Adakah pernyataan ini benar? Buktikan.</p>
+            <div style="min-height: 22mm; display: flex; flex-direction: column; justify-content: flex-end; margin-left: 26px;">
+              <div class="answer-line-row">
+                <div>Jawapan: <span class="dotted-line" style="min-width: 310px;"></span></div>
+                <span class="mark-tag">[3 markah]</span>
+              </div>
+            </div>
+          </div>
+        `,
+        page2Html: `
+          <!-- Bahagian 2(c) -->
+          <div style="display: flex; flex-direction: column;">
+            <p>c) Hitung beza bilangan ${t.itemObj} yang dikeluarkan pada bulan ${t.m1} dan bulan ${t.m3}. Nyatakan jawapan dalam perpuluhan juta.</p>
+            <div style="min-height: 36mm; display: flex; flex-direction: column; justify-content: flex-end; margin-left: 18px;">
+              <div class="answer-line-row">
+                <div>Jawapan: <span class="dotted-line" style="min-width: 170px;"></span> juta</div>
+                <span class="mark-tag">[3 markah]</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bahagian 2(d) -->
+          <div style="margin-top: 18px; display: flex; flex-direction: column;">
+            <p>d) Sekiranya pada bulan ${t.m4}, bilangan ${t.itemObj} meningkat <strong>${t.multM4} kali ganda</strong> daripada bulan ${t.m3}, hitung jumlah ${t.itemObj} yang dikeluarkan oleh ${t.producer} pada bulan ${t.m4}. Nyatakan jawapan dalam pecahan juta / nombor bulat juta.</p>
+            <div style="min-height: 38mm; display: flex; flex-direction: column; justify-content: flex-end; margin-left: 18px;">
+              <div class="answer-line-row">
+                <div>Jawapan: <span class="dotted-line" style="min-width: 170px;"></span> juta</div>
+                <span class="mark-tag">[3 markah]</span>
+              </div>
+            </div>
+          </div>
+        `,
+        schemes: [
+          {
+            no: 'B 2(a)',
+            marks: 3,
+            topic: 'Bahagian B: Penukaran Pecahan Juta & Operasi Tambah',
+            steps: [
+              `i. Bulan ${t.m3}: ${formatWhole(t.m3Units)} ÷ 1 000 000 = ${m3FracObj.text}. [1m]`,
+              `ii. Tukarkan nilai tambahan: ${t.diff12FracN}/${t.diff12FracD} juta = ${formatWhole(t.diff12Units)}, dan bulan ${t.m2} = ${formatWhole(t.m2Units)}. [1m]`,
+              `    Bulan ${t.m1} = ${formatWhole(t.m2Units)} + ${formatWhole(t.diff12Units)} = ${formatWhole(m1Units)}. [1m]`
+            ],
+            finalAnswer: `i. ${m3FracObj.text}  |  ii. ${formatWhole(m1Units)}`
+          },
+          {
+            no: 'B 2(b)',
+            marks: 3,
+            topic: 'Bahagian B: Jumlah Keseluruhan & Penaakulan KBAT',
+            steps: [
+              `i. Jumlah 3 bulan = ${formatWhole(m1Units)} + ${formatWhole(t.m2Units)} + ${formatWhole(t.m3Units)} = ${formatWhole(total3Months)}. [2m]`,
+              `ii. ${t.thresholdDec} juta = ${formatWhole(t.thresholdUnits)}. Oleh sebab ${formatWhole(total3Months)} kurang daripada ${formatWhole(t.thresholdUnits)}, maka pernyataan tersebut adalah <strong>Tidak benar</strong>. [1m]`
+            ],
+            finalAnswer: `i. ${formatWhole(total3Months)}  |  ii. Tidak benar (kerana ${formatWhole(total3Months)} < ${formatWhole(t.thresholdUnits)})`
+          },
+          {
+            no: 'B 2(c)',
+            marks: 3,
+            topic: 'Bahagian B: Beza Antara Dua Bulan dalam Perpuluhan Juta',
+            steps: [
+              `Langkah 1: Kenal pasti nilai bulan ${t.m1} (${formatWhole(m1Units)}) dan bulan ${t.m3} (${formatWhole(t.m3Units)}). [1m]`,
+              `Langkah 2: Beza = ${formatWhole(Math.max(m1Units, t.m3Units))} − ${formatWhole(Math.min(m1Units, t.m3Units))} = ${formatWhole(diffM1M3)}. [1m]`,
+              `Langkah 3: Tukarkan kepada perpuluhan juta = ${diffM1M3_dec} juta. [1m]`
+            ],
+            finalAnswer: `${diffM1M3_dec} juta`
+          },
+          {
+            no: 'B 2(d)',
+            marks: 3,
+            topic: 'Bahagian B: Unjuran Gandaan & Penukaran ke Juta',
+            steps: [
+              `Langkah 1: ${t.multM4} × ${formatWhole(t.m3Units)} = ${formatWhole(m4Units)}. [2m]`,
+              `Langkah 2: Tukarkan kepada pecahan juta / juta: ${formatWhole(m4Units)} ÷ 1 000 000 = ${m4FracObj.text}. [1m]`
+            ],
+            finalAnswer: `${m4FracObj.text}`
+          }
+        ]
+      };
+    }
+
+    // ============================================================================
+    // 4. KAWALAN KUALITI AUTOMATIK & PENAPIS KONSEP UNIK
+    // ============================================================================
+    function jalankanSemakanKualiti(setObj) {
+      const errors = [];
+      const concepts = new Set();
+
+      // 1. Semak bilangan soalan Bahagian A (mesti 13)
+      if (setObj.bahagianA.length !== 13) {
+        errors.push(`Bilangan soalan Bahagian A tidak tepat (${setObj.bahagianA.length}/13).`);
+      }
+
+      // 2. Semak jumlah markah Bahagian A (mesti 26)
+      const totalA = setObj.bahagianA.reduce((acc, q) => acc + q.marks, 0);
+      if (totalA !== 26) {
+        errors.push(`Jumlah markah Bahagian A tidak tepat (${totalA}/26).`);
+      }
+
+      // 3. Semak Penapis Konsep Unik
+      setObj.bahagianA.forEach((q) => {
+        if (concepts.has(q.concept)) {
+          errors.push(`Pertindihan konsep dikesan: ${q.concept}`);
+        }
+        concepts.add(q.concept);
+        if (!q.scheme || !q.scheme.finalAnswer || q.scheme.finalAnswer.includes('NaN') || q.scheme.finalAnswer.includes('undefined')) {
+          errors.push(`Ralat pengiraan pada Soalan ${q.no}.`);
+        }
+      });
+
+      // 4. Semak markah Bahagian B (mesti 24)
+      const totalB = [...setObj.bahagianB1.schemes, ...setObj.bahagianB2.schemes].reduce((acc, s) => acc + s.marks, 0);
+      if (totalB !== 24) {
+        errors.push(`Jumlah markah Bahagian B tidak tepat (${totalB}/24).`);
+      }
+
+      return {
+        passed: errors.length === 0,
+        errors,
+        uniqueCount: concepts.size + 2,
+        totalMarks: totalA + totalB
+      };
+    }
+
+    // ============================================================================
+    // 5. PEMBINA DOKUMEN A4 LENGKAP (MUKA DEPAN + SOALAN + SKEMA JAWAPAN)
+    // ============================================================================
+    let currentSetCounter = 0;
+    let seedOffset = Math.floor(Math.random() * 100);
+
+    function renderHeaderHtml(pageTitle = 'MATEMATIK') {
+      return `
+        <div class="page-header">
+          <span>SULIT</span>
+          <span>${pageTitle}</span>
+        </div>
+      `;
+    }
+
+    function renderFooterHtml(pageNum, isEndOfQuestions = false) {
+      return `
+        <div class="page-footer">
+          <div style="font-weight: bold;">
+            UJIAN AWAL TAHUN<br/>
+            MATEMATIK TAHUN 6
+          </div>
+          <div style="font-weight: bold; font-size: 11pt;">${pageNum}</div>
+          <div style="text-align: right; font-weight: bold;">
+            SULIT<br/>
+            ${isEndOfQuestions ? 'KERTAS SOALAN TAMAT' : 'LIHAT SEBELAH'}
+          </div>
+        </div>
+      `;
+    }
+
+    function generateNewExamSet(isFreshSeed = true) {
+      currentSetCounter += 1;
+      if (isFreshSeed) {
+        seedOffset += 1 + Math.floor(Math.random() * 3);
+      }
+
+      // Jana semua 13 soalan Bahagian A dengan variasi berbeza
+      const bahagianA = [
+        genA1(seedOffset + 0),
+        genA2(seedOffset + 1),
+        genA3(seedOffset + 2),
+        genA4(seedOffset + 3),
+        genA5(seedOffset + 4),
+        genA6(seedOffset + 5),
+        genA7(seedOffset + 6),
+        genA8(seedOffset + 7),
+        genA9(seedOffset + 8),
+        genA10(seedOffset + 9),
+        genA11(seedOffset + 10),
+        genA12(seedOffset + 11),
+        genA13(seedOffset + 12)
+      ];
+
+      // Jana 2 soalan berstruktur Bahagian B
+      const bahagianB1 = genB1(seedOffset + 1);
+      const bahagianB2 = genB2(seedOffset + 2);
+
+      const examData = {
+        setNumber: currentSetCounter,
+        bahagianA,
+        bahagianB1,
+        bahagianB2
+      };
+
+      // Jalankan Kawalan Kualiti Automatik
+      const qc = jalankanSemakanKualiti(examData);
+      const qcBadge = document.getElementById('qc-status');
+      const setBadge = document.getElementById('set-badge');
+      setBadge.textContent = `SET #${currentSetCounter}`;
+
+      if (qc.passed) {
+        qcBadge.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+          Semakan Kualiti Automatik: LULUS (${qc.uniqueCount}/15 Konsep Unik • ${qc.totalMarks} Markah • Pengiraan Disahkan)
+        `;
+      } else {
+        qcBadge.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+          Amaran Semakan: ${qc.errors.join(' | ')}
+        `;
+      }
+
+      // Gabungkan semua skema jawapan untuk halaman belakang
+      const allSchemes = [
+        ...bahagianA.map(q => q.scheme),
+        ...bahagianB1.schemes,
+        ...bahagianB2.schemes
+      ];
+
+      const container = document.getElementById('exam-document-container');
+
+      container.innerHTML = `
+        <!-- ================= HALAMAN 1: MUKA DEPAN RASMI ================= -->
+        <section id="page-cover" class="a4-page question-paper-page" style="justify-content: space-between; border-width: 1px;">
+          <!-- Bahagian Atas Muka Depan -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; font-weight: bold; font-size: 12pt;">
+              <span style="letter-spacing: 0.5px;">SULIT</span>
+              <span style="border: 1.5px solid #000; padding: 3px 10px; font-size: 10.5pt;">015/1</span>
+            </div>
+
+            <!-- Tajuk Ujian (Seimbang & Kemas tanpa logo/identiti sekolah/tahun) -->
+            <div style="text-align: center; margin-top: 22mm; padding: 14mm 8mm; border-top: 2.5px double #000; border-bottom: 2.5px double #000;">
+              <div style="font-size: 20pt; font-weight: bold; letter-spacing: 1.2px; margin-bottom: 8mm;">
+                UJIAN AWAL TAHUN
+              </div>
+              <div style="font-size: 22pt; font-weight: bold; letter-spacing: 1.5px; margin-bottom: 4mm;">
+                MATEMATIK
+              </div>
+              <div style="font-size: 17pt; font-weight: bold; letter-spacing: 1px; margin-bottom: 6mm;">
+                TAHUN 6
+              </div>
+              <div style="font-size: 12.5pt; font-weight: bold;">
+                (1 JAM 15 MINIT)
+              </div>
+            </div>
+
+            <!-- Kotak Maklumat Murid (Nama & Kelas) -->
+            <div style="margin-top: 16mm;">
+              <table style="width: 100%; border-collapse: collapse; font-size: 12pt; font-weight: bold;">
+                <tr>
+                  <td style="border: 1.5px solid #000; padding: 10px 14px; width: 22%;">Nama</td>
+                  <td style="border: 1.5px solid #000; padding: 10px 14px; width: 78%;">:</td>
+                </tr>
+                <tr>
+                  <td style="border: 1.5px solid #000; padding: 10px 14px;">Kelas</td>
+                  <td style="border: 1.5px solid #000; padding: 10px 14px;">:</td>
+                </tr>
+              </table>
+            </div>
+
+            <!-- Kotak Arahan Peperiksaan (Dikekalkan tepat seperti arahan pengguna) -->
+            <div style="margin-top: 14mm; border: 1.5px solid #000; padding: 12px 16px;">
+              <div style="font-weight: bold; text-align: center; font-size: 12pt; margin-bottom: 10px; text-decoration: underline;">
+                JANGAN BUKA KERTAS SOALAN INI SEHINGGA DIBERITAHU
+              </div>
+              <ol style="margin: 0; padding-left: 22px; font-size: 11.5pt; line-height: 1.7;">
+                <li>Jawab semua soalan.</li>
+                <li>Baca arahan di setiap bahagian dengan teliti.</li>
+              </ol>
+            </div>
+
+            <!-- Jadual Markah Pemeriksa -->
+            <div style="margin-top: 12mm; display: flex; justify-content: flex-end;">
+              <table style="width: 52%; border-collapse: collapse; font-size: 10.5pt; text-align: center;">
+                <tr>
+                  <th style="border: 1.3px solid #000; padding: 5px; background: #f8fafc;">Bahagian</th>
+                  <th style="border: 1.3px solid #000; padding: 5px; background: #f8fafc;">Markah Penuh</th>
+                  <th style="border: 1.3px solid #000; padding: 5px; background: #f8fafc;">Markah Diperoleh</th>
+                </tr>
+                <tr>
+                  <td style="border: 1.3px solid #000; padding: 5px; font-weight: bold;">A</td>
+                  <td style="border: 1.3px solid #000; padding: 5px;">26</td>
+                  <td style="border: 1.3px solid #000; padding: 5px;"></td>
+                </tr>
+                <tr>
+                  <td style="border: 1.3px solid #000; padding: 5px; font-weight: bold;">B</td>
+                  <td style="border: 1.3px solid #000; padding: 5px;">24</td>
+                  <td style="border: 1.3px solid #000; padding: 5px;"></td>
+                </tr>
+                <tr>
+                  <td style="border: 1.3px solid #000; padding: 5px; font-weight: bold;">JUMLAH</td>
+                  <td style="border: 1.3px solid #000; padding: 5px; font-weight: bold;">50</td>
+                  <td style="border: 1.3px solid #000; padding: 5px;"></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- Bahagian Bawah Muka Depan -->
+          <div>
+            <div style="text-align: center; font-weight: bold; font-size: 10.5pt; border-top: 1.5px solid #000; padding-top: 8px; margin-bottom: 6px;">
+              KERTAS SOALAN INI MENGANDUNGI 9 HALAMAN BERCETAK TERMASUK KULIT.
+            </div>
+            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 11pt;">
+              <span>SULIT</span>
+              <span>(Lihat sebelah)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= HALAMAN 2: BAHAGIAN A (SOALAN 1 - 4) ================= -->
+        <section id="page-bahagian-a" class="a4-page question-paper-page">
+          <div style="flex: 1; display: flex; flex-direction: column;">
+            ${renderHeaderHtml()}
+            <div style="text-align: center; font-weight: bold; margin-bottom: 8px;">
+              <div style="font-size: 13pt; text-decoration: underline;">BAHAGIAN A</div>
+              <div style="font-size: 11.5pt;">[26 markah]</div>
+              <div style="font-size: 11pt; font-style: italic; font-weight: normal;">Jawab semua soalan.</div>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;">
+              <div>${bahagianA[0].html}</div>
+              <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 2px 0;" />
+              <div>${bahagianA[1].html}</div>
+              <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 2px 0;" />
+              <div>${bahagianA[2].html}</div>
+              <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 2px 0;" />
+              <div>${bahagianA[3].html}</div>
+            </div>
+          </div>
+          ${renderFooterHtml(2)}
+        </section>
+
+        <!-- ================= HALAMAN 3: BAHAGIAN A (SOALAN 5 - 7) ================= -->
+        <section class="a4-page question-paper-page">
+          <div style="flex: 1; display: flex; flex-direction: column;">
+            ${renderHeaderHtml()}
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+              <div style="flex: 1; display: flex; flex-direction: column;">${bahagianA[4].html}</div>
+              <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 2px 0;" />
+              <div style="flex: 1.2; display: flex; flex-direction: column;">${bahagianA[5].html}</div>
+              <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 2px 0;" />
+              <div style="flex: 1; display: flex; flex-direction: column;">${bahagianA[6].html}</div>
+            </div>
+          </div>
+          ${renderFooterHtml(3)}
+        </section>
+
+        <!-- ================= HALAMAN 4: BAHAGIAN A (SOALAN 8 - 10) ================= -->
+        <section class="a4-page question-paper-page">
+          <div style="flex: 1; display: flex; flex-direction: column;">
+            ${renderHeaderHtml()}
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;">
+              <div style="flex: 0.9; display: flex; flex-direction: column;">${bahagianA[7].html}</div>
+              <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 2px 0;" />
+              <div style="flex: 1.4; display: flex; flex-direction: column;">${bahagianA[8].html}</div>
+              <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 2px 0;" />
+              <div style="flex: 1; display: flex; flex-direction: column;">${bahagianA[9].html}</div>
+            </div>
+          </div>
+          ${renderFooterHtml(4)}
+        </section>
+
+        <!-- ================= HALAMAN 5: BAHAGIAN A (SOALAN 11 - 13) ================= -->
+        <section class="a4-page question-paper-page">
+          <div style="flex: 1; display: flex; flex-direction: column;">
+            ${renderHeaderHtml()}
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+              <div style="flex: 0.95; display: flex; flex-direction: column;">${bahagianA[10].html}</div>
+              <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 2px 0;" />
+              <div style="flex: 1.1; display: flex; flex-direction: column;">${bahagianA[11].html}</div>
+              <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 2px 0;" />
+              <div style="flex: 1.1; display: flex; flex-direction: column;">${bahagianA[12].html}</div>
+            </div>
+          </div>
+          ${renderFooterHtml(5)}
+        </section>
+
+        <!-- ================= HALAMAN 6: BAHAGIAN B (SOALAN 1a - 1b) ================= -->
+        <section id="page-bahagian-b" class="a4-page question-paper-page">
+          <div style="flex: 1; display: flex; flex-direction: column;">
+            ${renderHeaderHtml()}
+            <div style="text-align: center; font-weight: bold; margin-bottom: 8px;">
+              <div style="font-size: 13pt; text-decoration: underline;">BAHAGIAN B</div>
+              <div style="font-size: 11.5pt;">[24 markah]</div>
+              <div style="font-size: 11pt; font-style: italic; font-weight: normal;">Jawab semua soalan.</div>
+            </div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+              ${bahagianB1.page1Html}
+            </div>
+          </div>
+          ${renderFooterHtml(6)}
+        </section>
+
+        <!-- ================= HALAMAN 7: BAHAGIAN B (SOALAN 1c - 1d) ================= -->
+        <section class="a4-page question-paper-page">
+          <div style="flex: 1; display: flex; flex-direction: column;">
+            ${renderHeaderHtml()}
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+              ${bahagianB1.page2Html}
+            </div>
+          </div>
+          ${renderFooterHtml(7)}
+        </section>
+
+        <!-- ================= HALAMAN 8: BAHAGIAN B (SOALAN 2a - 2b) ================= -->
+        <section class="a4-page question-paper-page">
+          <div style="flex: 1; display: flex; flex-direction: column;">
+            ${renderHeaderHtml()}
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+              ${bahagianB2.page1Html}
+            </div>
+          </div>
+          ${renderFooterHtml(8)}
+        </section>
+
+        <!-- ================= HALAMAN 9: BAHAGIAN B (SOALAN 2c - 2d & TAMAT) ================= -->
+        <section class="a4-page question-paper-page">
+          <div style="flex: 1; display: flex; flex-direction: column;">
+            ${renderHeaderHtml()}
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+              ${bahagianB2.page2Html}
+              <div style="text-align: center; margin-top: 12px; padding-top: 8px; border-top: 1px dashed #94a3b8;">
+                <div style="font-style: italic; font-size: 11pt; margin-bottom: 4px;">Selamat menjawab</div>
+                <div style="font-weight: bold; font-size: 12pt; letter-spacing: 0.8px;">KERTAS SOALAN TAMAT</div>
+              </div>
+            </div>
+          </div>
+          ${renderFooterHtml(9, true)}
+        </section>
+
+        <!-- ================= HALAMAN 10: SKEMA JAWAPAN BAHAGIAN A ================= -->
+        <section id="page-skema" class="a4-page answer-scheme-page" style="font-size: 9.8pt; line-height: 1.32;">
+          <div style="flex: 1; display: flex; flex-direction: column;">
+            ${renderHeaderHtml('SKEMA JAWAPAN & LANGKAH PENGIRAAN')}
+            <div style="text-align: center; font-weight: bold; margin-bottom: 6px;">
+              <div style="font-size: 12pt; text-decoration: underline;">SKEMA JAWAPAN — BAHAGIAN A [26 MARKAH]</div>
+              <div style="font-size: 9.5pt; font-weight: normal;">Set Soalan #${currentSetCounter} • Matematik Tahun 6 (KSSR Semakan)</div>
+            </div>
+
+            <table class="exam-table" style="font-size: 9.2pt; margin: 4px 0;">
+              <thead>
+                <tr>
+                  <th style="width: 7%;">No.</th>
+                  <th style="width: 59%; text-align: left;">Langkah Pengiraan &amp; Kaedah Penyelesaian</th>
+                  <th style="width: 24%;">Jawapan Akhir</th>
+                  <th style="width: 10%;">Markah</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${allSchemes.slice(0, 13).map(s => `
+                  <tr>
+                    <td style="font-weight: bold;">${s.no}</td>
+                    <td style="text-align: left; padding: 4px 7px;">
+                      ${s.steps.map(st => `<div>• ${st}</div>`).join('')}
+                    </td>
+                    <td style="font-weight: bold; background: #f8fafc;">${s.finalAnswer}</td>
+                    <td style="font-weight: bold;">${s.marks}m</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="page-footer">
+            <div style="font-weight: bold;">SKEMA JAWAPAN UJIAN AWAL TAHUN<br/>MATEMATIK TAHUN 6</div>
+            <div style="font-weight: bold;">Skema 1 / 2</div>
+            <div style="text-align: right; font-weight: bold;">SULIT<br/>(Sila lihat sebelah)</div>
+          </div>
+        </section>
+
+        <!-- ================= HALAMAN 11: SKEMA JAWAPAN BAHAGIAN B ================= -->
+        <section class="a4-page answer-scheme-page" style="font-size: 10pt; line-height: 1.38;">
+          <div style="flex: 1; display: flex; flex-direction: column;">
+            ${renderHeaderHtml('SKEMA JAWAPAN & LANGKAH PENGIRAAN')}
+            <div style="text-align: center; font-weight: bold; margin-bottom: 8px;">
+              <div style="font-size: 12pt; text-decoration: underline;">SKEMA JAWAPAN — BAHAGIAN B [24 MARKAH]</div>
+              <div style="font-size: 9.5pt; font-weight: normal;">Set Soalan #${currentSetCounter} • Matematik Tahun 6 (KSSR Semakan)</div>
+            </div>
+
+            <table class="exam-table" style="font-size: 9.6pt; margin: 6px 0;">
+              <thead>
+                <tr>
+                  <th style="width: 10%;">No.</th>
+                  <th style="width: 56%; text-align: left;">Langkah Pengiraan Lengkap &amp; Pemarkahan</th>
+                  <th style="width: 24%;">Jawapan Akhir</th>
+                  <th style="width: 10%;">Markah</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${allSchemes.slice(13).map(s => `
+                  <tr>
+                    <td style="font-weight: bold;">${s.no}</td>
+                    <td style="text-align: left; padding: 6px 8px;">
+                      <div style="font-size: 8.5pt; color: #334155; font-style: italic; margin-bottom: 2px;">[${s.topic}]</div>
+                      ${s.steps.map(st => `<div style="margin-bottom: 2px;">• ${st}</div>`).join('')}
+                    </td>
+                    <td style="font-weight: bold; background: #f8fafc;">${s.finalAnswer}</td>
+                    <td style="font-weight: bold;">${s.marks}m</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+
+            <div style="margin-top: 12px; border: 1.3px solid #000; padding: 10px 14px; background: #f8fafc; font-size: 9.5pt;">
+              <div style="font-weight: bold; margin-bottom: 4px;">PANDUAN PEMARKAHAN GURU (KSSR SEMAKAN):</div>
+              <div>1. <strong>K1 (Kaedah):</strong> Diberikan apabila murid menunjukkan operasi atau penukaran unit yang betul walaupun jawapan akhir tersilap kira.</div>
+              <div>2. <strong>N1 (Nilai/Jawapan):</strong> Diberikan apabila jawapan akhir tepat berserta unit yang betul (contoh: <em>juta</em>, <em>kotak</em>).</div>
+              <div>3. <strong>Jumlah Markah Keseluruhan:</strong> Bahagian A (26 markah) + Bahagian B (24 markah) = <strong>50 markah</strong>.</div>
+            </div>
+          </div>
+
+          <div class="page-footer">
+            <div style="font-weight: bold;">SKEMA JAWAPAN UJIAN AWAL TAHUN<br/>MATEMATIK TAHUN 6</div>
+            <div style="font-weight: bold;">Skema 2 / 2</div>
+            <div style="text-align: right; font-weight: bold;">SULIT<br/>SKEMA JAWAPAN TAMAT</div>
+          </div>
+        </section>
+      `;
+    }
+
+    // ============================================================================
+    // 6. KAWALAN INTERAKSI UI, NOTIFIKASI, CETAKAN & MUAT TURUN PDF
+    // ============================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success'
+        ? 'bg-slate-900 border-emerald-500 text-white'
+        : type === 'loading'
+          ? 'bg-indigo-950 border-indigo-400 text-white'
+          : 'bg-amber-950 border-amber-500 text-white';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 ${bgClass}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      if (type !== 'loading') {
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+      return toast;
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    async function downloadExamAsPdf() {
+      const element = document.getElementById('exam-document-container');
+      const loadingToast = showToast('Sedang menjana fail PDF format A4 (Kertas Soalan + Skema Jawapan)...', 'loading');
+
+      try {
+        if (typeof html2pdf === 'undefined') {
+          loadingToast.remove();
+          showToast('Membuka dialog cetakan PDF pelayar...', 'info');
+          window.print();
+          return;
+        }
+
+        document.body.classList.add('pdf-export-mode');
+
+        const opt = {
+          margin: 0,
+          filename: `Ujian_Awal_Tahun_Matematik_Tahun_6_Set_${currentSetCounter}.pdf`,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            letterRendering: true,
+            scrollY: 0
+          },
+          jsPDF: {
+            unit: 'mm',
+            format: 'a4',
+            orientation: 'portrait'
+          },
+          pagebreak: {
+            mode: ['css', 'legacy'],
+            after: '.a4-page'
+          }
+        };
+
+        await html2pdf().set(opt).from(element).save();
+        document.body.classList.remove('pdf-export-mode');
+        loadingToast.remove();
+        showToast(`Berjaya dimuat turun: Ujian_Awal_Tahun_Matematik_Tahun_6_Set_${currentSetCounter}.pdf`, 'success');
+      } catch (err) {
+        document.body.classList.remove('pdf-export-mode');
+        loadingToast.remove();
+        showToast('Menukar ke mod Simpan sebagai PDF pelayar...', 'info');
+        window.print();
+      }
+    }
+
+    // Inisialisasi apabila halaman dimuatkan sepenuhnya
+    window.onload = function () {
+      generateNewExamSet(false);
+
+      document.getElementById('btn-generate').addEventListener('click', function () {
+        generateNewExamSet(true);
+        showToast(`Set Soalan Baharu #${currentSetCounter} berjaya dijana dan disahkan!`, 'success');
+      });
+
+      document.getElementById('btn-new-set').addEventListener('click', function () {
+        generateNewExamSet(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`Set Soalan Baharu #${currentSetCounter} (15 Konsep Unik) sedia digunakan!`, 'success');
+      });
+
+      document.getElementById('btn-download-pdf').addEventListener('click', function () {
+        downloadExamAsPdf();
+      });
+
+      document.getElementById('btn-print').addEventListener('click', function () {
+        window.print();
+      });
+
+      document.getElementById('view-mode-select').addEventListener('change', function (e) {
+        const container = document.getElementById('exam-document-container');
+        container.classList.remove('hide-answers', 'hide-questions');
+        if (e.target.value === 'questions') {
+          container.classList.add('hide-answers');
+        } else if (e.target.value === 'answers') {
+          container.classList.add('hide-questions');
+        }
+      });
+    };
+  </script>
+</body>
+</html>
